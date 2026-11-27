@@ -12,7 +12,7 @@ import {
   Sparkles,
   Gem,
   Trophy,
-  RotateCcw,
+  HardDrive,
   Volume2,
   VolumeX
 } from 'lucide-react'
@@ -27,7 +27,7 @@ interface HeaderProps {
   uniqueOwnedCount: number
   totalCardCount: number
   deckSize: number
-  onResetSave: () => void
+  onOpenSaveModal: () => void
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -38,7 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
   uniqueOwnedCount,
   totalCardCount,
   deckSize,
-  onResetSave
+  onOpenSaveModal
 }) => {
   const [muted, setMuted] = useState(sfx.muted)
 
@@ -143,11 +143,12 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           <button
-            onClick={onResetSave}
-            title="Đặt lại dữ liệu gốc"
-            className="p-2 rounded border-2 border-slate-900 bg-white hover:bg-rose-200 text-slate-900 shadow-[2px_2px_0px_#0f172a] transition"
+            onClick={onOpenSaveModal}
+            title="Quản lý File Save (.json) & Sao lưu dữ liệu"
+            className="px-2.5 py-1.5 rounded border-2 border-slate-900 bg-white hover:bg-yellow-200 text-slate-950 font-black text-xs shadow-[2px_2px_0px_#0f172a] flex items-center gap-1 transition"
           >
-            <RotateCcw className="w-4 h-4" />
+            <HardDrive className="w-3.5 h-3.5 text-rose-600" />
+            <span className="hidden sm:inline">Save/Load</span>
           </button>
         </div>
       </div>

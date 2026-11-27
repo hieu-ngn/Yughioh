@@ -90,6 +90,14 @@ export interface FieldSpellTrap {
 
 export type DuelPhase = 'DRAW' | 'MAIN1' | 'BATTLE' | 'END'
 
+export type DuelFieldId =
+  | 'MEADOW'      // Thảo nguyên xanh Domino (như ảnh mẫu)
+  | 'FOREST'      // Rừng rậm Đảo Vương Quốc Bài Thủ (+200 ATK Insect/Beast/Plant)
+  | 'OCEAN'       // Đại dương Mako Tsunami (+200 ATK WATER/Aqua/Fish)
+  | 'ALCATRAZ'    // Đỉnh tháp đấu Battle City (+200 ATK Machine/Dragon)
+  | 'ORICHALCOS'  // Vòng tròn Phong Ấn Orichalcos (+500 ATK toàn bộ quái thú)
+  | 'EGYPT'       // Đền thờ Hoàng cung Đá vàng Ai Cập (+300 ATK Spellcaster/Divine)
+
 export interface OpponentAIProfile {
   id: string
   name: string
@@ -99,6 +107,8 @@ export interface OpponentAIProfile {
   difficulty: 'Dễ' | 'Trung Bình' | 'Khó' | 'Huyền Thoại'
   rewardGems: number
   rewardCardId?: string
+  rewardItem?: string
+  fieldId?: DuelFieldId
   quoteStart: string
   quoteWin: string
   quoteLose: string
@@ -109,10 +119,12 @@ export interface OpponentAIProfile {
 export interface StoryStage {
   stageNumber: number
   id: string
-  chapterId: 'DUELIST_KINGDOM' | 'BATTLE_CITY' | 'PHARAOH_MEMORIES'
+  chapterId: 'CH1_DOMINO' | 'CH2_KINGDOM' | 'CH3_BATTLE_CITY' | 'CH4_ORICHALCOS' | 'CH5_EGYPT'
   chapterTitle: string
   title: string
   locationName: string
+  fieldId: DuelFieldId
+  mapCoords: { x: number; y: number }
   storyIntro: string
   dialogueBefore: { speaker: string; avatar: string; line: string }[]
   opponent: OpponentAIProfile

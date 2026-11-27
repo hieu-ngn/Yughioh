@@ -15,6 +15,8 @@ export { TRAP_CARDS } from './traps'
 export { BOOSTER_PACKS, STARTER_DECK_IDS, INITIAL_COLLECTION } from './packs'
 export { AI_OPPONENTS } from './bots'
 export { STORY_STAGES } from './story'
+export { FUSION_RECIPES } from './fusions'
+export { DUEL_FIELDS } from './fields'
 
 const CUSTOM_API_CARDS_KEY = 'ygo_nexus_custom_ygopro_cards_v1'
 

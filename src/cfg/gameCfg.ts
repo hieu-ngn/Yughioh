@@ -1,29 +1,28 @@
 // ============================================================================
-// FILE CẤU HÌNH THÔNG SỐ GAME (src/cfg/gameCfg.ts)
-// Bạn có thể chỉnh sửa trực tiếp các con số dưới đây để thay đổi luật chơi!
+// FILE CẤU HÌNH THÔNG SỐ GAME CHUẨN QUỐC TẾ (src/cfg/gameCfg.ts)
 // ============================================================================
 
 import { CardRarity } from '../types/game'
 
 export const GAME_CFG = {
-  // Điểm gốc (Máu / Life Points) khi bắt đầu trận đấu (Mặc định Speed Duel: 4000, Classic: 8000)
-  START_LP: 4000,
+  // Điểm gốc (Máu / Life Points) mặc định chuẩn Quốc tế & Battle City: 8000 LP
+  START_LP: 8000,
 
   // Số Gems tặng cho người chơi khi mới vào game hoặc khi bấm Reset
-  START_GEMS: 600,
+  START_GEMS: 800,
 
   // Số Gems nhận được mỗi lần bấm nút "+500 Gems Trợ Cấp Pharaoh" trong Shop
   FREE_GEM_GIFT: 500,
 
-  // Số lá bài rút sẵn trên tay khi bắt đầu trận đấu
-  START_HAND_SIZE: 4,
+  // Số lá bài rút sẵn trên tay khi bắt đầu trận đấu (Chuẩn quốc tế: 5 lá, mỗi lượt rút thêm 1 lá)
+  START_HAND_SIZE: 5,
 
-  // Số ô Quái thú và số ô Phép/Bẫy trên sân (Chuẩn Speed Duel: 3 ô)
+  // Số ô Quái thú và số ô Phép/Bẫy mỗi bên trên sân đấu ngang 2.5D
   MAX_FIELD_SLOTS: 3,
 
   // Số lượng lá bài tối thiểu và tối đa trong Bộ Bài (Deck)
   DECK_MIN_CARDS: 15,
-  DECK_MAX_CARDS: 30,
+  DECK_MAX_CARDS: 40,
 
   // Số lượng bản sao tối đa của 1 lá bài được phép cho vào Bộ Bài
   MAX_COPIES_PER_CARD: 3,
@@ -38,5 +37,5 @@ export const CRAFT_COST: Record<CardRarity, number> = {
   R: 80,    // Rare (Hiếm)
   SR: 160,  // Super Rare (Siêu Hiếm)
   UR: 300,  // Ultra Rare (Cực Hiếm)
-  SCR: 500  // Secret Rare (Bí Mật Thần Thánh)
+  SCR: 500  // Secret Rare / SSR (Thần Thánh)
 }

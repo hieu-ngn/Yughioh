@@ -17,6 +17,7 @@ import {
 import { YugiohCard } from './types/game'
 import { Header, NavTab } from './ui/Header'
 import { CardModal } from './ui/CardModal'
+import { SaveModal, FullSavePayload } from './ui/SaveModal'
 import { DuelPage } from './pages/duel/DuelPage'
 import { ShopPage } from './pages/shop/ShopPage'
 import { DeckPage } from './pages/deck/DeckPage'
@@ -31,6 +32,7 @@ export default function App() {
   const [clearedStages, setClearedStages] = useState<number[]>(loadSavedClearedStages)
 
   const [inspectedCard, setInspectedCard] = useState<YugiohCard | null>(null)
+  const [saveModalOpen, setSaveModalOpen] = useState(false)
   const [toastMsg, setToastMsg] = useState<string | null>(null)
 
   useEffect(() => {
@@ -116,6 +118,15 @@ export default function App() {
     showToast('🔄 Đã khôi phục dữ liệu mặc định!')
   }
 
+  const handleImportSave = (payload: FullSavePayload) => {
+    setGems(payload.gems)
+    setWins(payload.wins || 0)
+    setClearedStages(payload.clearedStages || [])
+    setCollection(payload.collection)
+    setDeckIds(payload.deckIds)
+    showToast('🎉 Đã khôi phục tiến trình từ File Save (.json)!')
+  }
+
   const uniqueOwnedCount = Object.keys(collection).filter(k => (collection[k] || 0) > 0).length
 
   return (
@@ -129,7 +140,7 @@ export default function App() {
         uniqueOwnedCount={uniqueOwnedCount}
         totalCardCount={ALL_CARDS.length}
         deckSize={deckIds.length}
-        onResetSave={handleResetSave}
+        onOpenSaveModal={() => setSaveModalOpen(true)}
       />
 
       {/* Thông báo góc dưới bên phải */}
@@ -181,6 +192,23 @@ export default function App() {
         card={inspectedCard}
         ownedCount={inspectedCard ? collection[inspectedCard.id] || 0 : 0}
         onClose={() => setInspectedCard(null)}
+      />
+
+      {/* Hộp thoại Xuất / Nhập File Save (.json) */}
+      <SaveModal
+        isOpen={saveModalOpen}
+        onClose={() => setSaveModalOpen(false)}
+        currentData={{
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          gems,
+          wins,
+          clearedStages,
+          collection,
+          deckIds
+        }}
+        onImportSave={handleImportSave}
+        onResetSave={handleResetSave}
       />
     </div>
   )

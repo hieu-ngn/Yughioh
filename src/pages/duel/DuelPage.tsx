@@ -5,7 +5,8 @@
 
 import React, { useState, useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
-import { AI_OPPONENTS, CARD_MAP, STARTER_DECK_IDS } from '../../db'
+import { AI_OPPONENTS, CARD_MAP, STARTER_DECK_IDS, FUSION_RECIPES, DUEL_FIELDS } from '../../db'
+import { FusionRecipe } from '../../db/fusions'
 import { GAME_CFG } from '../../cfg/gameCfg'
 import {
   YugiohCard,
@@ -13,7 +14,8 @@ import {
   FieldSpellTrap,
   DuelPhase,
   OpponentAIProfile,
-  DuelLogEntry
+  DuelLogEntry,
+  DuelFieldId
 } from '../../types/game'
 import { BotSelect } from './BotSelect'
 import { DuelBoard } from './DuelBoard'
@@ -44,6 +46,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentAIProfile>(AI_OPPONENTS[0])
   const [currentStageNumber, setCurrentStageNumber] = useState<number | undefined>(undefined)
   const [duelStarted, setDuelStarted] = useState(false)
+  const [activeFieldId, setActiveFieldId] = useState<DuelFieldId>('MEADOW')
 
   // Trạng thái máu (LP) & lượt đấu
   const [playerLP, setPlayerLP] = useState(GAME_CFG.START_LP)
@@ -99,8 +102,13 @@ export const DuelPage: React.FC<DuelPageProps> = ({
   }
 
   // Khởi tạo trận đấu mới
-  const startNewDuel = (opp: OpponentAIProfile = selectedOpponent, stageNum?: number) => {
+  const startNewDuel = (
+    opp: OpponentAIProfile = selectedOpponent,
+    stageNum?: number,
+    stageFieldId?: DuelFieldId
+  ) => {
     setCurrentStageNumber(stageNum)
+    setActiveFieldId(stageFieldId || opp.fieldId || 'MEADOW')
     const validIds = playerDeckIds.length >= GAME_CFG.DECK_MIN_CARDS ? playerDeckIds : STARTER_DECK_IDS
     const pCards = shuffleCards(validIds.map(id => CARD_MAP[id]).filter(Boolean))
     const aCards = shuffleCards(opp.deckCardIds.map(id => CARD_MAP[id]).filter(Boolean))
@@ -435,6 +443,12 @@ export const DuelPage: React.FC<DuelPageProps> = ({
 
       case 'BOOST_ALLY_ATK_700':
       case 'BOOST_ALLY_ATK_1000': {
+        if (card.id === 'the-seal-of-orichalcos') {
+          setActiveFieldId('ORICHALCOS')
+          addLog(actor, `🟢 PHONG ẤN ORICHALCOS GIẢNG LÂM! Toàn bộ quái thú nhận +500 ATK từ vòng tròn Orichalcos!`, 'spell')
+          triggerBanner(`🟢 PHONG ẤN ORICHALCOS (+500 ATK)!`)
+          break
+        }
         const boost = card.effectType === 'BOOST_ALLY_ATK_1000' ? 1000 : 700
         let bestMon: FieldMonster | null = null
         allyMons.forEach(m => {
@@ -718,11 +732,15 @@ export const DuelPage: React.FC<DuelPageProps> = ({
       }
     }
 
-    // 2. Tính toán sát thương chiến đấu thông thường
+    // 2. Tính toán sát thương chiến đấu thông thường (Có cộng Bonus Môi Trường Sân Đấu)
     sfx.playAttack()
+    const fieldBonusFn = (DUEL_FIELDS[activeFieldId] || DUEL_FIELDS.MEADOW).atkBonusFn
+    const atkBonus = fieldBonusFn(attacker.card)
+    const effectiveAttackerAtk = attacker.currentAtk + atkBonus
+
     const actor = attackerIsPlayer ? 'PLAYER' : 'AI'
     if (targetSlot === 'DIRECT') {
-      const dmg = attacker.currentAtk
+      const dmg = effectiveAttackerAtk
       if (attackerIsPlayer) setAiLP(prev => Math.max(0, prev - dmg))
       else setPlayerLP(prev => Math.max(0, prev - dmg))
       addLog(
@@ -734,48 +752,51 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     } else {
       const target = defList[targetSlot]
       if (!target) return
+      const targetBonus = fieldBonusFn(target.card)
+      const effectiveTargetAtk = target.currentAtk + targetBonus
+      const effectiveTargetDef = target.currentDef + targetBonus
 
       if (target.position === 'ATK') {
-        if (attacker.currentAtk > target.currentAtk) {
-          const diff = attacker.currentAtk - target.currentAtk
+        if (effectiveAttackerAtk > effectiveTargetAtk) {
+          const diff = effectiveAttackerAtk - effectiveTargetAtk
           defGY.push(target.card)
           defList[targetSlot] = null
           if (attackerIsPlayer) setAiLP(prev => Math.max(0, prev - diff))
           else setPlayerLP(prev => Math.max(0, prev - diff))
           addLog(
             actor,
-            `⚔️ [${attacker.card.vietnameseName}] (${attacker.currentAtk}) đánh bại [${target.card.vietnameseName}] (${target.currentAtk}), gây ${diff} sát thương!`,
+            `⚔️ [${attacker.card.vietnameseName}] (${effectiveAttackerAtk}) đánh bại [${target.card.vietnameseName}] (${effectiveTargetAtk}), gây ${diff} sát thương!`,
             'attack'
           )
-        } else if (attacker.currentAtk === target.currentAtk) {
+        } else if (effectiveAttackerAtk === effectiveTargetAtk) {
           atkGY.push(attacker.card)
           defGY.push(target.card)
           atkList[attackerSlot] = null
           defList[targetSlot] = null
           addLog(
             actor,
-            `💥 [${attacker.card.vietnameseName}] và [${target.card.vietnameseName}] đồng quy vu tận (cùng ${attacker.currentAtk} ATK)!`,
+            `💥 [${attacker.card.vietnameseName}] và [${target.card.vietnameseName}] đồng quy vu tận (cùng ${effectiveAttackerAtk} ATK)!`,
             'attack'
           )
         } else {
-          const recoil = target.currentAtk - attacker.currentAtk
+          const recoil = effectiveTargetAtk - effectiveAttackerAtk
           atkGY.push(attacker.card)
           atkList[attackerSlot] = null
           if (attackerIsPlayer) setPlayerLP(prev => Math.max(0, prev - recoil))
           else setAiLP(prev => Math.max(0, prev - recoil))
           addLog(
             actor,
-            `🛡️ [${attacker.card.vietnameseName}] tự hủy khi đâm vào [${target.card.vietnameseName}] (${target.currentAtk} ATK), chịu ${recoil} sát thương phản lực!`,
+            `🛡️ [${attacker.card.vietnameseName}] tự hủy khi đâm vào [${target.card.vietnameseName}] (${effectiveTargetAtk} ATK), chịu ${recoil} sát thương phản lực!`,
             'damage'
           )
         }
       } else {
-        if (attacker.currentAtk > target.currentDef) {
+        if (effectiveAttackerAtk > effectiveTargetDef) {
           defGY.push(target.card)
           defList[targetSlot] = null
           const hasPiercing = attacker.card.effectType === 'PIERCING_DAMAGE'
           if (hasPiercing) {
-            const pierceDmg = attacker.currentAtk - target.currentDef
+            const pierceDmg = effectiveAttackerAtk - effectiveTargetDef
             if (attackerIsPlayer) setAiLP(prev => Math.max(0, prev - pierceDmg))
             else setPlayerLP(prev => Math.max(0, prev - pierceDmg))
             addLog(
@@ -786,23 +807,23 @@ export const DuelPage: React.FC<DuelPageProps> = ({
           } else {
             addLog(
               actor,
-              `⚔️ [${attacker.card.vietnameseName}] phá vỡ phòng thủ của [${target.card.vietnameseName}] (${target.currentDef} DEF)!`,
+              `⚔️ [${attacker.card.vietnameseName}] phá vỡ phòng thủ của [${target.card.vietnameseName}] (${effectiveTargetDef} DEF)!`,
               'attack'
             )
           }
-        } else if (attacker.currentAtk < target.currentDef) {
-          const recoil = target.currentDef - attacker.currentAtk
+        } else if (effectiveAttackerAtk < effectiveTargetDef) {
+          const recoil = effectiveTargetDef - effectiveAttackerAtk
           if (attackerIsPlayer) setPlayerLP(prev => Math.max(0, prev - recoil))
           else setAiLP(prev => Math.max(0, prev - recoil))
           addLog(
             actor,
-            `🛡️ Bức tường [${target.card.vietnameseName}] (${target.currentDef} DEF) bật ngược [${attacker.card.vietnameseName}], gây ${recoil} sát thương!`,
+            `🛡️ Bức tường [${target.card.vietnameseName}] (${effectiveTargetDef} DEF) bật ngược [${attacker.card.vietnameseName}], gây ${recoil} sát thương!`,
             'damage'
           )
         } else {
           addLog(
             actor,
-            `🛡️ [${attacker.card.vietnameseName}] không thể xuyên qua [${target.card.vietnameseName}] (${target.currentDef} DEF).`,
+            `🛡️ [${attacker.card.vietnameseName}] không thể xuyên qua [${target.card.vietnameseName}] (${effectiveTargetDef} DEF).`,
             'info'
           )
         }
@@ -1294,6 +1315,90 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     runAiSequence()
   }, [turnOwner, duelStarted, winner])
 
+  // Kiểm tra các công thức Dung Hợp (Fusion) hiện có thể triệu hồi từ Bài Trên Tay + Quái Trên Sân
+  const availableFusions: FusionRecipe[] = FUSION_RECIPES.filter(recipe => {
+    const allPlayerPoolIds = [
+      ...playerHand.map(c => c.id),
+      ...playerMonsters.filter((m): m is FieldMonster => m !== null).map(m => m.card.id)
+    ]
+    const hasCatalyst = recipe.catalystIds.some(catId => allPlayerPoolIds.includes(catId))
+    if (!hasCatalyst) return false
+
+    const tempPool = [...allPlayerPoolIds]
+    for (const matId of recipe.materials) {
+      const idx = tempPool.indexOf(matId)
+      if (idx === -1) return false
+      tempPool.splice(idx, 1)
+    }
+    return Boolean(CARD_MAP[recipe.resultCardId])
+  })
+
+  // Thực hiện Triệu Hồi Dung Hợp Anime
+  const handlePerformFusion = (recipe: FusionRecipe) => {
+    if (turnOwner !== 'PLAYER' || phase !== 'MAIN1' || winner) return
+    const fusionCard = CARD_MAP[recipe.resultCardId]
+    if (!fusionCard) return
+
+    const nextHand = [...playerHand]
+    const nextMons = [...playerMonsters]
+    const nextGY = [...playerGY]
+
+    // Tiêu hao bài phép Dung hợp
+    const catHandIdx = nextHand.findIndex(c => recipe.catalystIds.includes(c.id))
+    if (catHandIdx !== -1) {
+      nextGY.push(nextHand[catHandIdx])
+      nextHand.splice(catHandIdx, 1)
+    }
+
+    // Tiêu hao các quái thú nguyên liệu (ưu tiên trên sân trước để giải phóng ô, sau đó trên tay)
+    for (const matId of recipe.materials) {
+      const fieldIdx = nextMons.findIndex(m => m && m.card.id === matId)
+      if (fieldIdx !== -1 && nextMons[fieldIdx]) {
+        nextGY.push(nextMons[fieldIdx]!.card)
+        nextMons[fieldIdx] = null
+      } else {
+        const handIdx = nextHand.findIndex(c => c.id === matId)
+        if (handIdx !== -1) {
+          nextGY.push(nextHand[handIdx])
+          nextHand.splice(handIdx, 1)
+        }
+      }
+    }
+
+    const emptySlot = nextMons.findIndex(m => m === null)
+    const targetSlot = emptySlot !== -1 ? emptySlot : 0
+    if (nextMons[targetSlot]) {
+      nextGY.push(nextMons[targetSlot]!.card)
+    }
+
+    nextMons[targetSlot] = {
+      instanceId: nextInstanceId('fusion'),
+      card: fusionCard,
+      position: 'ATK',
+      faceDown: false,
+      currentAtk: fusionCard.atk || 2500,
+      currentDef: fusionCard.def || 2000,
+      hasAttackedThisTurn: false,
+      justSummonedThisTurn: true,
+      positionChangedThisTurn: false
+    }
+
+    const nextAiMons = [...aiMonsters]
+    const nextAiGY = [...aiGY]
+    applyMonsterSummonEffect(fusionCard, true, nextMons, nextAiMons, nextGY, nextAiGY)
+
+    setPlayerHand(nextHand)
+    setPlayerMonsters(nextMons)
+    setAiMonsters(nextAiMons)
+    setPlayerGY(nextGY)
+    setAiGY(nextAiGY)
+    setSelectedHandIndex(null)
+    sfx.playMagic()
+
+    addLog('PLAYER', `🌀 DUNG HỢP THÀNH CÔNG! Triệu hồi [${fusionCard.vietnameseName}] (ATK ${fusionCard.atk})!`, 'summon')
+    triggerBanner(`🌀 DUNG HỢP: ${fusionCard.vietnameseName}!`)
+  }
+
   // Nếu chưa bắt đầu trận đấu -> Hiện màn hình Chọn Đối Thủ (BotSelect)
   if (!duelStarted) {
     return (
@@ -1377,6 +1482,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
           turnNumber={turnNumber}
           turnOwner={turnOwner}
           phase={phase}
+          fieldId={activeFieldId}
           selectedOpponent={selectedOpponent}
           hasNormalSummoned={hasNormalSummoned}
           playerDeckCount={playerDeck.length}
@@ -1389,6 +1495,8 @@ export const DuelPage: React.FC<DuelPageProps> = ({
           aiMonsters={aiMonsters}
           aiBackrow={aiBackrow}
           aiGYCount={aiGY.length}
+          availableFusions={availableFusions}
+          onPerformFusion={handlePerformFusion}
           selectedHandIndex={selectedHandIndex}
           selectedAttackerSlot={selectedAttackerSlot}
           onSelectHandIndex={setSelectedHandIndex}
