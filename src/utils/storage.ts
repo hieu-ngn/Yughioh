@@ -10,7 +10,20 @@ export const STORAGE_KEYS = {
   GEMS: 'ygo_nexus_gems_v1',
   WINS: 'ygo_nexus_wins_v1',
   COLLECTION: 'ygo_nexus_collection_v1',
-  DECK: 'ygo_nexus_deck_v1'
+  DECK: 'ygo_nexus_deck_v1',
+  CLEARED_STAGES: 'ygo_nexus_story_stages_v1'
+}
+
+export const loadSavedClearedStages = (): number[] => {
+  const saved = localStorage.getItem(STORAGE_KEYS.CLEARED_STAGES)
+  if (saved) {
+    try {
+      return JSON.parse(saved)
+    } catch {
+      return []
+    }
+  }
+  return []
 }
 
 export const loadSavedGems = (): number => {

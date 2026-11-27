@@ -1,6 +1,6 @@
 // ============================================================================
-// MÀN HÌNH MỞ GÓI BÀI - SHOP / GACHA (src/pages/shop/ShopPage.tsx)
-// Quản lý việc chọn gói Booster Pack, hiệu ứng xé gói và tỷ lệ ra bài hiếm
+// MÀN HÌNH GACHA MỞ GÓI BÀI PIXEL H5 (src/pages/shop/ShopPage.tsx)
+// Tông màu tươi sáng, rực rỡ như cửa hàng Gacha Yu-Gi-Oh! H5
 // ============================================================================
 
 import React, { useState } from 'react'
@@ -32,22 +32,21 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const [revealedIndices, setRevealedIndices] = useState<number[]>([])
   const [isOpeningAnim, setIsOpeningAnim] = useState(false)
 
-  // Quay ngẫu nhiên 1 lá bài từ gói đã chọn theo tỷ lệ độ hiếm
   const rollCardFromPack = (packId: BoosterPack['id'], guaranteedRareOrHigher: boolean): YugiohCard => {
     const packPool = ALL_CARDS.filter(c => c.packId === packId)
     const roll = Math.random() * 100
 
     let targetRarity: CardRarity = 'N'
     if (guaranteedRareOrHigher) {
-      if (roll < 8) targetRarity = 'SCR'
-      else if (roll < 28) targetRarity = 'UR'
-      else if (roll < 60) targetRarity = 'SR'
+      if (roll < 10) targetRarity = 'SCR'
+      else if (roll < 32) targetRarity = 'UR'
+      else if (roll < 65) targetRarity = 'SR'
       else targetRarity = 'R'
     } else {
-      if (roll < 3) targetRarity = 'SCR'
-      else if (roll < 13) targetRarity = 'UR'
-      else if (roll < 32) targetRarity = 'SR'
-      else if (roll < 60) targetRarity = 'R'
+      if (roll < 4) targetRarity = 'SCR'
+      else if (roll < 15) targetRarity = 'UR'
+      else if (roll < 35) targetRarity = 'SR'
+      else if (roll < 62) targetRarity = 'R'
       else targetRarity = 'N'
     }
 
@@ -61,6 +60,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const handleBuyPack = (pack: BoosterPack) => {
     if (gems < pack.price || isOpeningAnim) return
 
+    sfx.playMagic()
     setIsOpeningAnim(true)
     setOpenedCards(null)
     setRevealedIndices([])
@@ -73,7 +73,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       setOpenedCards(drawn)
       onOpenPack(pack.price, drawn)
       setIsOpeningAnim(false)
-    }, 650)
+    }, 600)
   }
 
   const revealCard = (index: number) => {
@@ -96,6 +96,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
   const revealAll = () => {
     if (!openedCards) return
+    sfx.playMagic()
     setRevealedIndices(openedCards.map((_, idx) => idx))
     const hasHighRarity = openedCards.some(c => c.rarity === 'UR' || c.rarity === 'SCR')
     if (hasHighRarity) {
@@ -111,7 +112,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Danh sách 3 Gói Bài Booster Packs */}
+      {/* 3 Gói Bài Booster Packs Pixel H5 */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {BOOSTER_PACKS.map(pack => {
           const isSelected = selectedPack.id === pack.id
@@ -119,27 +120,28 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           return (
             <div
               key={pack.id}
-              onClick={() => setSelectedPack(pack)}
-              className={`relative rounded-2xl border-2 p-5 cursor-pointer transition-all overflow-hidden ${
+              onClick={() => {
+                sfx.playClick()
+                setSelectedPack(pack)
+              }}
+              className={`pixel-box p-5 cursor-pointer transition-all ${
                 isSelected
-                  ? 'border-amber-400 bg-slate-900/95 shadow-2xl shadow-amber-500/20 -translate-y-1'
-                  : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'
+                  ? 'bg-yellow-200 -translate-y-1 ring-4 ring-rose-500'
+                  : 'bg-white hover:bg-amber-50'
               }`}
             >
-              <div className={`absolute -right-8 -top-8 w-36 h-36 rounded-full bg-gradient-to-br ${pack.accentColor} opacity-25 blur-2xl pointer-events-none`} />
-
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1.5 flex-1">
-                  <span className="inline-block text-[10px] font-black tracking-widest uppercase px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  <span className="inline-block text-[9px] font-black tracking-wider uppercase px-2 py-0.5 rounded bg-slate-900 text-yellow-300">
                     {pack.badgeText}
                   </span>
-                  <h3 className="font-cinzel text-xl font-black text-white">{pack.name}</h3>
-                  <p className="text-xs font-semibold text-amber-300">{pack.subtitle}</p>
-                  <p className="text-xs text-slate-400 leading-relaxed pt-1">{pack.description}</p>
+                  <h3 className="text-xl font-black text-slate-950">{pack.name}</h3>
+                  <p className="text-xs font-extrabold text-rose-700">{pack.subtitle}</p>
+                  <p className="text-xs font-semibold text-slate-700 leading-relaxed pt-1">{pack.description}</p>
                 </div>
 
                 {coverCard && (
-                  <div className="w-20 h-28 rounded-lg border border-amber-400/50 overflow-hidden shrink-0 shadow-lg bg-slate-950">
+                  <div className="w-20 h-28 rounded-lg border-2 border-slate-900 overflow-hidden shrink-0 shadow bg-slate-900">
                     <img
                       src={coverCard.imageUrl}
                       alt={coverCard.name}
@@ -149,9 +151,9 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 )}
               </div>
 
-              <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-amber-400 font-bold text-sm">
-                  <Gem className="w-4 h-4 fill-amber-400/30" />
+              <div className="mt-5 pt-3 border-t-2 border-slate-900/20 flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-amber-900 font-black text-sm">
+                  <Gem className="w-4 h-4 text-rose-600 fill-rose-400" />
                   <span>{pack.price} Gems / {GAME_CFG.CARDS_PER_PACK} Lá</span>
                 </div>
 
@@ -162,10 +164,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                     handleBuyPack(pack)
                   }}
                   disabled={gems < pack.price || isOpeningAnim}
-                  className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all ${
+                  className={`px-4 py-2 rounded font-black text-xs pixel-btn flex items-center gap-1.5 ${
                     gems >= pack.price
-                      ? 'bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 hover:brightness-110 shadow-lg shadow-amber-500/25'
-                      : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                      ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                      : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                   }`}
                 >
                   <PackageOpen className="w-4 h-4" />
@@ -177,34 +179,32 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         })}
       </div>
 
-      {/* Sân Khấu Bóc Gói Bài */}
-      <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-b from-slate-900/90 via-slate-950 to-slate-900/90 p-6 md:p-8 shadow-2xl relative overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      {/* Sân Khấu Bóc Gói Bài Pixel H5 */}
+      <div className="pixel-box bg-gradient-to-b from-amber-100 via-yellow-50 to-sky-100 p-6 md:p-8 relative overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b-2 border-slate-900">
           <div>
-            <h2 className="font-cinzel text-2xl font-black text-amber-300 flex items-center gap-2">
-              <Sparkles className="w-6 h-6 text-amber-400" />
-              Đài Triệu Hồi Gói Bài: {selectedPack.name}
+            <h2 className="text-2xl font-black text-slate-950 flex items-center gap-2">
+              <Sparkles className="w-6 h-6 text-rose-600" />
+              Đài Triệu Hồi Gacha H5: {selectedPack.name}
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Mỗi gói bài gồm {GAME_CFG.CARDS_PER_PACK} lá • Lá cuối cam kết 100% từ <span className="text-sky-300 font-semibold">Rare (R)</span> tới <span className="text-amber-300 font-semibold">Secret Rare (SCR)</span>!
+            <p className="text-xs font-bold text-slate-700 mt-1">
+              Mỗi gói gồm {GAME_CFG.CARDS_PER_PACK} lá • Lá thứ 5 cam kết 100% từ <span className="text-blue-700">Rare (R)</span> tới <span className="text-rose-600">SSR (Thần Thánh)</span>!
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            {gems < selectedPack.price && (
-              <button
-                onClick={onAddFreeGems}
-                className="px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition"
-              >
-                <Gem className="w-4 h-4" />
-                <span>+{GAME_CFG.FREE_GEM_GIFT} Gems Trợ Cấp Pharaoh</span>
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              onClick={onAddFreeGems}
+              className="px-3.5 py-2 rounded bg-emerald-300 hover:bg-emerald-200 text-slate-950 text-xs font-black pixel-btn flex items-center gap-1.5"
+            >
+              <Gem className="w-4 h-4 text-emerald-900" />
+              <span>+{GAME_CFG.FREE_GEM_GIFT} Gems Quà Pharaoh</span>
+            </button>
 
             {openedCards && revealedIndices.length < openedCards.length && (
               <button
                 onClick={revealAll}
-                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-purple-600/30 transition"
+                className="px-4 py-2 rounded bg-purple-400 hover:bg-purple-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1.5"
               >
                 <Eye className="w-4 h-4" />
                 <span>Lật Tất Cả ({openedCards.length - revealedIndices.length})</span>
@@ -214,21 +214,21 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             <button
               onClick={() => handleBuyPack(selectedPack)}
               disabled={gems < selectedPack.price || isOpeningAnim}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs flex items-center gap-2 hover:brightness-110 disabled:opacity-40 transition shadow-lg shadow-amber-500/20"
+              className="px-5 py-2 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-2 disabled:opacity-40"
             >
               <RotateCcw className={`w-4 h-4 ${isOpeningAnim ? 'animate-spin' : ''}`} />
-              <span>Mở Tiếp ({selectedPack.price} Gems)</span>
+              <span>Bóc Tiếp ({selectedPack.price} Gems)</span>
             </button>
           </div>
         </div>
 
         <div className="min-h-[320px] flex flex-col items-center justify-center py-8">
           {isOpeningAnim && (
-            <div className="flex flex-col items-center gap-4 animate-pulse">
-              <div className={`w-44 h-64 rounded-2xl bg-gradient-to-br ${selectedPack.accentColor} border-2 border-amber-300 shadow-2xl shadow-amber-500/50 flex flex-col items-center justify-center p-4 text-center animate-bounce`}>
-                <Sparkles className="w-12 h-12 text-amber-200 mb-2" />
-                <span className="font-cinzel font-black text-white text-base">{selectedPack.name}</span>
-                <span className="text-[10px] text-amber-200 mt-2">ĐANG GIẢI ẤN NGÀN NĂM...</span>
+            <div className="flex flex-col items-center gap-4">
+              <div className={`w-44 h-64 rounded-xl bg-gradient-to-br ${selectedPack.accentColor} pixel-box flex flex-col items-center justify-center p-4 text-center animate-bounce`}>
+                <Sparkles className="w-12 h-12 text-yellow-300 mb-2" />
+                <span className="font-black text-white text-base">{selectedPack.name}</span>
+                <span className="text-[10px] font-bold text-yellow-200 mt-2">ĐANG TRIỆU HỒI H5...</span>
               </div>
             </div>
           )}
@@ -237,21 +237,21 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             <div className="text-center max-w-md space-y-4">
               <div
                 onClick={() => handleBuyPack(selectedPack)}
-                className={`mx-auto w-44 h-60 rounded-2xl bg-gradient-to-br ${selectedPack.accentColor} p-4 border-2 border-amber-400/80 shadow-2xl flex flex-col items-center justify-between cursor-pointer hover:scale-105 transition-transform`}
+                className={`mx-auto w-44 h-60 rounded-xl bg-gradient-to-br ${selectedPack.accentColor} p-4 pixel-box flex flex-col items-center justify-between cursor-pointer hover:scale-105 transition-transform`}
               >
-                <span className="text-[10px] font-black bg-black/60 text-amber-300 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-black bg-yellow-300 border border-slate-900 text-slate-950 px-2 py-0.5 rounded">
                   {selectedPack.code}
                 </span>
                 <div className="text-center">
-                  <Sparkles className="w-10 h-10 text-amber-300 mx-auto mb-2" />
-                  <h4 className="font-cinzel font-black text-white text-lg leading-tight">{selectedPack.name}</h4>
+                  <Sparkles className="w-10 h-10 text-yellow-300 mx-auto mb-2" />
+                  <h4 className="font-black text-white text-lg leading-tight drop-shadow">{selectedPack.name}</h4>
                 </div>
-                <span className="w-full py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-xs">
-                  NHẤN ĐỂ XÉ GÓI ({selectedPack.price} GEMS)
+                <span className="w-full py-1.5 rounded bg-yellow-300 border-2 border-slate-900 text-slate-950 font-black text-xs">
+                  BẤM ĐỂ XÉ GÓI ({selectedPack.price} GEMS)
                 </span>
               </div>
-              <p className="text-xs text-slate-400">
-                Nhấn vào gói bài phía trên để bóc {GAME_CFG.CARDS_PER_PACK} thẻ bài ngẫu nhiên và bổ sung vào Kho Bài của bạn!
+              <p className="text-xs font-bold text-slate-700">
+                Bấm vào gói bài phía trên để bóc {GAME_CFG.CARDS_PER_PACK} thẻ bài H5 ngẫu nhiên!
               </p>
             </div>
           )}
@@ -270,25 +270,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                             card={card}
                             size="md"
                             faceDown={true}
-                            badgeText="NHẤN ĐỂ LẬT"
+                            badgeText="BẤM ĐỂ LẬT"
                           />
-                          {(card.rarity === 'UR' || card.rarity === 'SCR') && (
-                            <div className="absolute -inset-1 rounded-xl bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 opacity-70 blur-md -z-10 animate-pulse" />
-                          )}
                         </div>
                       ) : (
-                        <div className="flex flex-col items-center gap-2 animate-fadeIn">
+                        <div className="flex flex-col items-center gap-2">
                           <Card
                             card={card}
                             size="md"
                             onClick={() => onInspectCard(card)}
                           />
                           <div className="flex items-center gap-1.5">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${RARITY_CONFIG[card.rarity].badgeClass}`}>
-                              {RARITY_CONFIG[card.rarity].label}
+                            <span className={`text-[10px] font-black px-2 py-0.5 rounded border-2 ${RARITY_CONFIG[card.rarity].badgeClass}`}>
+                              HẠNG {RARITY_CONFIG[card.rarity].label}
                             </span>
-                            <span className="text-[10px] text-emerald-400 bg-emerald-950/80 border border-emerald-600/40 px-2 py-0.5 rounded flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" /> Sở hữu: {ownedCount}
+                            <span className="text-[10px] font-black text-slate-950 bg-emerald-300 border-2 border-slate-900 px-2 py-0.5 rounded flex items-center gap-1">
+                              <CheckCircle2 className="w-3 h-3" /> Có: {ownedCount}
                             </span>
                           </div>
                         </div>
@@ -302,14 +299,14 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         </div>
       </div>
 
-      {/* Danh sách các lá bài nằm trong gói bài đang chọn */}
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-cinzel text-lg font-bold text-slate-200 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-amber-400" />
-            Danh Sách Thẻ Bài Có Trong Gói "{selectedPack.name}" ({packPoolCards.length} lá)
+      {/* Danh sách thẻ bài có trong gói */}
+      <div className="pixel-box bg-white p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-rose-600" />
+            Danh Sách Thẻ Bài H5 Trong Gói "{selectedPack.name}" ({packPoolCards.length} lá)
           </h3>
-          <span className="text-xs text-slate-400">Nhấn vào bất kỳ thẻ bài nào để xem chi tiết</span>
+          <span className="text-xs font-bold text-slate-600">Bấm vào bất kỳ thẻ bài nào để xem chi tiết</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 justify-items-center">

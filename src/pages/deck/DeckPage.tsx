@@ -1,6 +1,6 @@
 // ============================================================================
-// MÀN HÌNH QUẢN LÝ BỘ BÀI & CHẾ TẠO BÀI (src/pages/deck/DeckPage.tsx)
-// Nơi người chơi tìm kiếm thẻ bài, xếp Deck ra trận và chế tạo (Craft) bài
+// MÀN HÌNH QUẢN LÝ BỘ BÀI & CHẾ TẠO BÀI PIXEL H5 (src/pages/deck/DeckPage.tsx)
+// Giao diện sáng rõ, dễ tìm bài, xếp Deck và chế tạo (Craft) thẻ bài SSR/UR
 // ============================================================================
 
 import React, { useState, useMemo } from 'react'
@@ -8,6 +8,7 @@ import { ALL_CARDS, CARD_MAP, STARTER_DECK_IDS } from '../../db'
 import { GAME_CFG, CRAFT_COST } from '../../cfg/gameCfg'
 import { YugiohCard, CardCategory, CardRarity } from '../../types/game'
 import { Card, RARITY_CONFIG } from '../../ui/Card'
+import { sfx } from '../../utils/sfx'
 import {
   Layers,
   Search,
@@ -71,18 +72,21 @@ export const DeckPage: React.FC<DeckPageProps> = ({
     const inDeck = deckCounts[cardId] || 0
     if (deckIds.length >= GAME_CFG.DECK_MAX_CARDS) return
     if (inDeck >= GAME_CFG.MAX_COPIES_PER_CARD || inDeck >= owned) return
+    sfx.playClick()
     onUpdateDeck([...deckIds, cardId])
   }
 
   const removeCardFromDeck = (cardId: string) => {
     const idx = deckIds.indexOf(cardId)
     if (idx === -1) return
+    sfx.playClick()
     const next = [...deckIds]
     next.splice(idx, 1)
     onUpdateDeck(next)
   }
 
   const handleAutoBuildDeck = () => {
+    sfx.playMagic()
     const ownedCards: YugiohCard[] = []
     for (const card of ALL_CARDS) {
       const count = Math.min(collection[card.id] || 0, GAME_CFG.MAX_COPIES_PER_CARD)
@@ -151,65 +155,64 @@ export const DeckPage: React.FC<DeckPageProps> = ({
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      {/* Cột Trái: Danh sách bài đang có trong Bộ Bài xuất trận */}
+      {/* Cột Trái: Bộ Bài Xuất Trận */}
       <div className="xl:col-span-5 space-y-4">
-        <div className="rounded-2xl border border-amber-500/30 bg-slate-900/90 p-5 space-y-4 sticky top-20">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
+        <div className="pixel-box bg-amber-50 p-5 space-y-4 sticky top-20">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-900">
             <div>
-              <h2 className="font-cinzel text-xl font-black text-amber-300 flex items-center gap-2">
-                <Layers className="w-5 h-5 text-amber-400" />
+              <h2 className="text-xl font-black text-slate-950 flex items-center gap-2">
+                <Layers className="w-5 h-5 text-rose-600" />
                 Bộ Bài Xuất Trận ({deckStats.total}/{GAME_CFG.DECK_MAX_CARDS})
               </h2>
-              <p className="text-xs text-slate-400">
-                Chuẩn Speed Duel: {GAME_CFG.DECK_MIN_CARDS} - {GAME_CFG.DECK_MAX_CARDS} lá • Tối đa {GAME_CFG.MAX_COPIES_PER_CARD} lá trùng
+              <p className="text-xs font-bold text-slate-700">
+                Chuẩn Speed Duel H5: {GAME_CFG.DECK_MIN_CARDS} - {GAME_CFG.DECK_MAX_CARDS} lá • Tối đa {GAME_CFG.MAX_COPIES_PER_CARD} lá trùng
               </p>
             </div>
 
             {isDeckValid ? (
-              <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded bg-emerald-300 border-2 border-slate-900 text-slate-950 text-xs font-black flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" /> Hợp Lệ
               </span>
             ) : (
-              <span className="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5" /> Cần ít nhất {GAME_CFG.DECK_MIN_CARDS} lá
+              <span className="px-2.5 py-1 rounded bg-rose-300 border-2 border-slate-900 text-slate-950 text-xs font-black flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5" /> Cần {GAME_CFG.DECK_MIN_CARDS} lá
               </span>
             )}
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center">
-            <div className="p-2 rounded-xl bg-amber-950/40 border border-amber-600/30">
-              <div className="text-xs text-amber-300 font-bold">Quái Thú</div>
-              <div className="text-lg font-black text-white">{deckStats.monsters}</div>
+            <div className="p-2 rounded-lg bg-amber-200 border-2 border-slate-900">
+              <div className="text-xs text-slate-900 font-black">Quái Thú</div>
+              <div className="text-lg font-black text-slate-950">{deckStats.monsters}</div>
             </div>
-            <div className="p-2 rounded-xl bg-emerald-950/40 border border-emerald-600/30">
-              <div className="text-xs text-emerald-300 font-bold">Phép Thuật</div>
-              <div className="text-lg font-black text-white">{deckStats.spells}</div>
+            <div className="p-2 rounded-lg bg-emerald-200 border-2 border-slate-900">
+              <div className="text-xs text-slate-900 font-black">Phép Thuật</div>
+              <div className="text-lg font-black text-slate-950">{deckStats.spells}</div>
             </div>
-            <div className="p-2 rounded-xl bg-rose-950/40 border border-rose-600/30">
-              <div className="text-xs text-rose-300 font-bold">Cạm Bẫy</div>
-              <div className="text-lg font-black text-white">{deckStats.traps}</div>
+            <div className="p-2 rounded-lg bg-rose-200 border-2 border-slate-900">
+              <div className="text-xs text-slate-900 font-black">Cạm Bẫy</div>
+              <div className="text-lg font-black text-slate-950">{deckStats.traps}</div>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleAutoBuildDeck}
-              className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 hover:brightness-110 transition shadow"
+              className="flex-1 py-2 px-3 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs pixel-btn flex items-center justify-center gap-1.5"
             >
               <Wand2 className="w-4 h-4" />
-              <span>Tự Động Xếp Bộ Mạnh Nhất</span>
+              <span>Tự Xếp Bộ Mạnh Nhất</span>
             </button>
             <button
               onClick={() => onUpdateDeck(STARTER_DECK_IDS)}
-              className="py-2 px-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1 transition"
-              title="Khôi phục Bộ Bài Khởi Đầu"
+              className="py-2 px-3 rounded bg-white hover:bg-slate-200 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Mặc Định</span>
             </button>
             <button
               onClick={() => onUpdateDeck([])}
-              className="py-2 px-2.5 rounded-xl border border-rose-500/30 bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 text-xs transition"
+              className="py-2 px-2.5 rounded bg-rose-400 hover:bg-rose-300 text-slate-950 text-xs pixel-btn"
               title="Xóa toàn bộ bài trong Deck"
             >
               <Trash2 className="w-4 h-4" />
@@ -218,8 +221,8 @@ export const DeckPage: React.FC<DeckPageProps> = ({
 
           <div className="max-h-[470px] overflow-y-auto space-y-2 pr-1">
             {uniqueDeckCards.length === 0 ? (
-              <div className="text-center py-12 text-slate-500 text-xs">
-                Bộ bài đang trống. Hãy chọn thẻ bài từ Kho Bài bên phải hoặc nhấn "Tự Động Xếp Bộ Mạnh Nhất"!
+              <div className="text-center py-12 text-slate-600 font-bold text-xs">
+                Bộ bài đang trống. Hãy chọn thẻ bài từ Kho Bài bên phải hoặc nhấn "Tự Xếp Bộ Mạnh Nhất"!
               </div>
             ) : (
               uniqueDeckCards.map(card => {
@@ -228,7 +231,7 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                 return (
                   <div
                     key={card.id}
-                    className="flex items-center justify-between gap-2 p-2 rounded-xl border border-slate-800 bg-slate-950/80 hover:border-amber-500/40 transition"
+                    className="flex items-center justify-between gap-2 p-2 rounded-lg border-2 border-slate-900 bg-white hover:bg-yellow-50 transition"
                   >
                     <div
                       onClick={() => onInspectCard(card)}
@@ -237,21 +240,21 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                       <img
                         src={card.imageUrl}
                         alt={card.name}
-                        className="w-10 h-12 rounded object-cover border border-amber-400/40 shrink-0"
+                        className="w-10 h-12 rounded object-cover border border-slate-900 shrink-0"
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-xs text-amber-100 truncate">
+                          <span className="font-black text-xs text-slate-950 truncate">
                             {card.vietnameseName}
                           </span>
-                          <span className={`text-[9px] px-1 rounded border font-bold ${RARITY_CONFIG[card.rarity].badgeClass}`}>
-                            {card.rarity}
+                          <span className={`text-[9px] px-1 rounded border font-black ${RARITY_CONFIG[card.rarity].badgeClass}`}>
+                            {RARITY_CONFIG[card.rarity].label}
                           </span>
                         </div>
-                        <div className="text-[10px] text-slate-400 flex items-center gap-2">
+                        <div className="text-[10px] font-bold text-slate-700 flex items-center gap-2">
                           <span>{card.category}</span>
                           {card.category === 'MONSTER' && (
-                            <span className="text-amber-300 font-semibold">
+                            <span className="text-rose-700 font-black">
                               Lv.{card.level} • ATK {card.atk} / DEF {card.def}
                             </span>
                           )}
@@ -262,11 +265,11 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => removeCardFromDeck(card.id)}
-                        className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600 text-white flex items-center justify-center transition"
+                        className="w-7 h-7 rounded bg-rose-400 hover:bg-rose-300 border-2 border-slate-900 text-slate-950 flex items-center justify-center font-black"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="w-8 text-center font-black text-xs text-amber-300">
+                      <span className="w-8 text-center font-black text-xs text-slate-950">
                         {countInDeck}/{Math.min(ownedCount, GAME_CFG.MAX_COPIES_PER_CARD)}
                       </span>
                       <button
@@ -276,7 +279,7 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                           countInDeck >= ownedCount ||
                           deckIds.length >= GAME_CFG.DECK_MAX_CARDS
                         }
-                        className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-white flex items-center justify-center transition"
+                        className="w-7 h-7 rounded bg-emerald-400 hover:bg-emerald-300 disabled:opacity-30 border-2 border-slate-900 text-slate-950 flex items-center justify-center font-black"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -289,29 +292,27 @@ export const DeckPage: React.FC<DeckPageProps> = ({
         </div>
       </div>
 
-      {/* Cột Phải: Kho Thẻ Bài & Xưởng Chế Tạo (Craft) */}
+      {/* Cột Phải: Kho Thẻ Bài H5 & Xưởng Chế Tạo (Craft) */}
       <div className="xl:col-span-7 space-y-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-cinzel text-xl font-black text-white">
-                Kho Thẻ Bài & Xưởng Chế Tạo Ngàn Năm
-              </h2>
-              <p className="text-xs text-slate-400">
-                Nhấn <span className="text-emerald-400 font-semibold">+ Vào Bộ</span> để đưa bài vào Deck, hoặc <span className="text-amber-400 font-semibold">Chế Tạo (Craft)</span> bằng Gems nếu chưa mở trúng!
-              </p>
-            </div>
+        <div className="pixel-box bg-white p-5 space-y-4">
+          <div>
+            <h2 className="text-xl font-black text-slate-950">
+              Kho Thẻ Bài Yu-Gi-Oh! H5 & Xưởng Chế Tạo
+            </h2>
+            <p className="text-xs font-bold text-slate-700">
+              Bấm <span className="text-emerald-700 font-black">+ Vào Bộ</span> để xếp vào Deck, hoặc bấm nút <span className="text-amber-700 font-black">Búa (Craft)</span> để đổi Gems lấy ngay thẻ bài bạn thích!
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-slate-600 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Tìm tên bài (Rồng Trắng, Mirror Force...)"
-                className="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400"
+                placeholder="Tìm bài (Rồng Trắng 3 Đầu, Relinquished...)"
+                className="w-full pl-9 pr-3 py-2 rounded-lg bg-amber-50 border-2 border-slate-900 text-xs font-bold text-slate-950 focus:outline-none focus:bg-yellow-100"
               />
             </div>
 
@@ -319,7 +320,7 @@ export const DeckPage: React.FC<DeckPageProps> = ({
               <select
                 value={categoryFilter}
                 onChange={e => setCategoryFilter(e.target.value as 'ALL' | CardCategory)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2 rounded-lg bg-amber-50 border-2 border-slate-900 text-xs font-bold text-slate-950 focus:outline-none"
               >
                 <option value="ALL">Tất cả loại bài</option>
                 <option value="MONSTER">Quái Thú (Monster)</option>
@@ -332,26 +333,26 @@ export const DeckPage: React.FC<DeckPageProps> = ({
               <select
                 value={rarityFilter}
                 onChange={e => setRarityFilter(e.target.value as 'ALL' | CardRarity)}
-                className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-amber-400"
+                className="w-full px-3 py-2 rounded-lg bg-amber-50 border-2 border-slate-900 text-xs font-bold text-slate-950 focus:outline-none"
               >
-                <option value="ALL">Mọi độ hiếm</option>
-                <option value="SCR">Secret Rare (SCR)</option>
-                <option value="UR">Ultra Rare (UR)</option>
-                <option value="SR">Super Rare (SR)</option>
-                <option value="R">Rare (R)</option>
-                <option value="N">Common (N)</option>
+                <option value="ALL">Mọi hạng H5</option>
+                <option value="SCR">Hạng SSR</option>
+                <option value="UR">Hạng UR</option>
+                <option value="SR">Hạng SR</option>
+                <option value="R">Hạng R</option>
+                <option value="N">Hạng N</option>
               </select>
             </div>
 
             <div className="md:col-span-2 flex items-center">
-              <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-xs font-black text-slate-900 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={onlyOwned}
                   onChange={e => setOnlyOwned(e.target.checked)}
-                  className="rounded border-slate-700 text-amber-500 focus:ring-amber-500"
+                  className="rounded border-2 border-slate-900 text-rose-500"
                 />
-                <span>Đã sở hữu</span>
+                <span>Đã có</span>
               </label>
             </div>
           </div>
@@ -369,7 +370,7 @@ export const DeckPage: React.FC<DeckPageProps> = ({
               return (
                 <div
                   key={card.id}
-                  className="flex flex-col items-center gap-2 p-2.5 rounded-2xl border border-slate-800/90 bg-slate-950/60 hover:border-slate-700 transition w-full"
+                  className="flex flex-col items-center gap-2 p-2.5 rounded-xl border-2 border-slate-900 bg-amber-50/70 hover:bg-yellow-100/80 transition w-full"
                 >
                   <Card
                     card={card}
@@ -383,10 +384,10 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                     <button
                       onClick={() => addCardToDeck(card.id)}
                       disabled={!canAdd}
-                      className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition ${
+                      className={`flex-1 py-1.5 px-2 rounded border-2 border-slate-900 font-black text-[11px] flex items-center justify-center gap-1 transition ${
                         canAdd
-                          ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow'
-                          : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                          ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'
+                          : 'bg-slate-200 text-slate-500 cursor-not-allowed'
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -394,24 +395,26 @@ export const DeckPage: React.FC<DeckPageProps> = ({
                         {owned === 0
                           ? 'Chưa Có'
                           : inDeck >= GAME_CFG.MAX_COPIES_PER_CARD
-                          ? `Tối Đa ${GAME_CFG.MAX_COPIES_PER_CARD}`
+                          ? `Đủ ${GAME_CFG.MAX_COPIES_PER_CARD}`
                           : 'Vào Bộ'}
                       </span>
                     </button>
 
                     <button
-                      onClick={() => onCraftCard(card, craftCost)}
+                      onClick={() => {
+                        sfx.playMagic()
+                        onCraftCard(card, craftCost)
+                      }}
                       disabled={gems < craftCost}
                       title={`Chế tạo 1 bản sao ${card.vietnameseName} với ${craftCost} Gems`}
-                      className={`py-1.5 px-2 rounded-lg font-bold text-[10px] flex items-center gap-1 border transition ${
+                      className={`py-1.5 px-2 rounded border-2 border-slate-900 font-black text-[10px] flex items-center gap-1 transition ${
                         gems >= craftCost
-                          ? 'border-amber-500/50 bg-amber-500/15 hover:bg-amber-500/30 text-amber-300'
-                          : 'border-slate-800 bg-slate-900 text-slate-600 cursor-not-allowed'
+                          ? 'bg-yellow-300 hover:bg-yellow-200 text-slate-950'
+                          : 'bg-slate-200 text-slate-400 cursor-not-allowed'
                       }`}
                     >
                       <Hammer className="w-3 h-3" />
                       <span>{craftCost}</span>
-                      <Gem className="w-2.5 h-2.5" />
                     </button>
                   </div>
                 </div>

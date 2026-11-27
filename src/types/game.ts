@@ -98,11 +98,24 @@ export interface OpponentAIProfile {
   accent: string
   difficulty: 'Dễ' | 'Trung Bình' | 'Khó' | 'Huyền Thoại'
   rewardGems: number
+  rewardCardId?: string
   quoteStart: string
   quoteWin: string
   quoteLose: string
   signatureCardId: string
   deckCardIds: string[]
+}
+
+export interface StoryStage {
+  stageNumber: number
+  id: string
+  chapterId: 'DUELIST_KINGDOM' | 'BATTLE_CITY' | 'PHARAOH_MEMORIES'
+  chapterTitle: string
+  title: string
+  locationName: string
+  storyIntro: string
+  dialogueBefore: { speaker: string; avatar: string; line: string }[]
+  opponent: OpponentAIProfile
 }
 
 export interface DuelLogEntry {

@@ -4,47 +4,86 @@
 
 @layer base {
   body {
-    font-family: 'Inter', sans-serif;
+    font-family: 'Chakra Petch', sans-serif;
+    background-color: #FEF9E7;
     background-image: 
-      radial-gradient(circle at 20% 20%, rgba(245, 158, 11, 0.08) 0%, transparent 45%),
-      radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+      radial-gradient(#FDE68A 2px, transparent 2px),
+      radial-gradient(#BAE6FD 2px, #FEF9E7 2px);
+    background-size: 32px 32px;
+    background-position: 0 0, 16px 16px;
     min-height: 100vh;
+    color: #1E293B;
+  }
+
+  .font-pixel {
+    font-family: 'Press Start 2P', monospace;
+    letter-spacing: -0.02em;
   }
 
   .font-cinzel {
-    font-family: 'Cinzel', serif;
+    font-family: 'Chakra Petch', sans-serif;
+    letter-spacing: 0.02em;
   }
 }
 
-/* Custom Scrollbar */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: #0f172a;
-}
-::-webkit-scrollbar-thumb {
-  background: #334155;
-  border-radius: 3px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+/* Pixel Art Box & Borders (8-bit / 16-bit Retro RPG & Yu-Gi-Oh H5 style) */
+.pixel-box {
+  border: 3px solid #1E293B;
+  box-shadow: 4px 4px 0px #1E293B;
+  border-radius: 6px;
 }
 
-/* Holographic & Foil effects */
+.pixel-box-gold {
+  border: 3px solid #92400E;
+  box-shadow: 4px 4px 0px #78350F;
+  border-radius: 6px;
+}
+
+.pixel-btn {
+  border: 3px solid #1E293B;
+  box-shadow: 3px 3px 0px #1E293B;
+  border-radius: 6px;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+.pixel-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1E293B;
+}
+.pixel-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px #1E293B;
+}
+
+/* Custom Pixel Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #FDE68A;
+  border-left: 2px solid #1E293B;
+}
+::-webkit-scrollbar-thumb {
+  background: #F59E0B;
+  border: 2px solid #1E293B;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D97706;
+}
+
+/* Holographic & Foil effects for H5 SSR / UR Cards */
 .holo-glare {
   background: linear-gradient(
     125deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.05) 35%,
-    rgba(255, 215, 0, 0.25) 48%,
-    rgba(138, 43, 226, 0.25) 52%,
-    rgba(255, 255, 255, 0.05) 65%,
+    rgba(255, 255, 255, 0.25) 35%,
+    rgba(255, 215, 0, 0.45) 48%,
+    rgba(56, 189, 248, 0.4) 52%,
+    rgba(255, 255, 255, 0.25) 65%,
     rgba(255, 255, 255, 0) 100%
   );
   background-size: 200% 200%;
-  animation: holoShimmer 4s ease-in-out infinite;
+  animation: holoShimmer 3.5s ease-in-out infinite;
 }
 
 @keyframes holoShimmer {
@@ -54,8 +93,8 @@
 }
 
 .card-3d-hover {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  transition: transform 0.15s steps(3), box-shadow 0.15s ease;
 }
 .card-3d-hover:hover {
-  transform: translateY(-6px) scale(1.03);
+  transform: translateY(-6px);
 }

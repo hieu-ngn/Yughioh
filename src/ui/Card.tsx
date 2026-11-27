@@ -1,6 +1,6 @@
 // ============================================================================
-// GIAO DIỆN 1 LÁ BÀI 3D HOLOGRAPHIC (src/ui/Card.tsx)
-// Dùng chung ở cả Sân Đấu, Mở Gói Bài và Quản Lý Bộ Bài
+// GIAO DIỆN THẺ BÀI PIXEL PHONG CÁCH YU-GI-OH! H5 (src/ui/Card.tsx)
+// Khung màu tươi sáng, viền Pixel rõ nét, chỉ số ATK/DEF & Sao nổi bật chuẩn H5
 // ============================================================================
 
 import React, { useState } from 'react'
@@ -25,33 +25,33 @@ interface CardProps {
 
 export const RARITY_CONFIG: Record<CardRarity, { label: string; badgeClass: string; borderClass: string; hasHolo: boolean }> = {
   N: {
-    label: 'COMMON',
-    badgeClass: 'bg-slate-700 text-slate-200 border-slate-500',
-    borderClass: 'border-slate-600/80',
+    label: 'N',
+    badgeClass: 'bg-slate-200 text-slate-900 border-slate-900',
+    borderClass: 'border-slate-900 shadow-[3px_3px_0px_#1e293b]',
     hasHolo: false
   },
   R: {
-    label: 'RARE',
-    badgeClass: 'bg-sky-900/90 text-sky-200 border-sky-400',
-    borderClass: 'border-sky-400/80 shadow-sky-500/10',
+    label: 'R',
+    badgeClass: 'bg-sky-400 text-slate-950 border-slate-900',
+    borderClass: 'border-blue-900 shadow-[3px_3px_0px_#1e3a8a]',
     hasHolo: false
   },
   SR: {
-    label: 'SUPER RARE',
-    badgeClass: 'bg-purple-900/90 text-purple-200 border-purple-400',
-    borderClass: 'border-purple-400/90 shadow-lg shadow-purple-500/20',
+    label: 'SR',
+    badgeClass: 'bg-purple-500 text-white border-slate-900',
+    borderClass: 'border-purple-900 shadow-[3px_3px_0px_#581c87]',
     hasHolo: true
   },
   UR: {
-    label: 'ULTRA RARE',
-    badgeClass: 'bg-amber-900/90 text-amber-200 border-amber-400',
-    borderClass: 'border-amber-400 shadow-lg shadow-amber-500/30',
+    label: 'UR',
+    badgeClass: 'bg-amber-400 text-slate-950 border-slate-900',
+    borderClass: 'border-amber-900 shadow-[4px_4px_0px_#b45309] ring-2 ring-amber-400',
     hasHolo: true
   },
   SCR: {
-    label: 'SECRET RARE',
-    badgeClass: 'bg-gradient-to-r from-amber-500 via-pink-500 to-cyan-500 text-slate-950 font-black border-yellow-200',
-    borderClass: 'border-yellow-300 shadow-xl shadow-amber-400/40 ring-1 ring-amber-300/50',
+    label: 'SSR',
+    badgeClass: 'bg-gradient-to-r from-rose-500 via-amber-400 to-cyan-400 text-slate-950 font-black border-slate-900',
+    borderClass: 'border-rose-900 shadow-[4px_4px_0px_#9f1239] ring-2 ring-yellow-400',
     hasHolo: true
   }
 }
@@ -74,20 +74,25 @@ export const Card: React.FC<CardProps> = ({
   const [imgError, setImgError] = useState(false)
   const rarityInfo = RARITY_CONFIG[card.rarity]
 
+  // Tông màu khung thẻ bài chuẩn Yu-Gi-Oh! H5 (Tươi sáng, rõ loại bài)
   const getFrameBackground = () => {
     if (card.attribute === 'DIVINE') {
-      return 'bg-gradient-to-b from-amber-600/95 via-yellow-800/95 to-slate-950'
+      return 'bg-gradient-to-b from-yellow-300 via-amber-400 to-orange-500'
     }
     if (card.category === 'MONSTER') {
       if (card.effectType !== 'NONE') {
-        return 'bg-gradient-to-b from-orange-800/95 via-amber-950/95 to-slate-950'
+        // Quái thú Hiệu ứng (Cam H5)
+        return 'bg-gradient-to-b from-orange-300 via-orange-400 to-amber-600'
       }
-      return 'bg-gradient-to-b from-amber-700/90 via-yellow-950/95 to-slate-950'
+      // Quái thú Thường (Vàng cát H5)
+      return 'bg-gradient-to-b from-amber-200 via-yellow-300 to-amber-500'
     }
     if (card.category === 'SPELL') {
-      return 'bg-gradient-to-b from-teal-700/95 via-emerald-950/95 to-slate-950'
+      // Bài Phép (Xanh ngọc lục bảo H5)
+      return 'bg-gradient-to-b from-emerald-300 via-teal-400 to-emerald-600'
     }
-    return 'bg-gradient-to-b from-rose-700/95 via-purple-950/95 to-slate-950'
+    // Bài Bẫy (Hồng tím H5)
+    return 'bg-gradient-to-b from-pink-300 via-rose-400 to-purple-600'
   }
 
   const sizeDimensions = {
@@ -101,15 +106,15 @@ export const Card: React.FC<CardProps> = ({
     return (
       <div
         onClick={!disabled ? onClick : undefined}
-        className={`${sizeDimensions} ${defenseMode ? 'rotate-90 scale-90' : ''} relative rounded-xl border-2 border-amber-700/80 bg-gradient-to-br from-[#3b1d11] via-[#1f0f09] to-[#0d0604] shadow-lg flex items-center justify-center cursor-pointer transition-all duration-200 hover:border-amber-400 select-none overflow-hidden`}
+        className={`${sizeDimensions} ${defenseMode ? 'rotate-90 scale-90' : ''} relative rounded-md border-[3px] border-slate-900 bg-gradient-to-br from-amber-700 via-red-800 to-amber-950 shadow-[3px_3px_0px_#0f172a] flex items-center justify-center cursor-pointer transition-all duration-150 hover:-translate-y-1 select-none overflow-hidden`}
       >
-        <div className="w-[82%] h-[86%] rounded-lg border border-amber-600/40 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-700/40 via-red-950/80 to-black flex items-center justify-center">
-          <div className="w-12 h-16 rounded-full border-2 border-amber-500/40 bg-black/70 rotate-12 flex items-center justify-center shadow-inner">
-            <Sparkles className="w-5 h-5 text-amber-500/60" />
+        <div className="w-[82%] h-[86%] rounded border-2 border-amber-400 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-500 via-red-900 to-slate-950 flex items-center justify-center">
+          <div className="w-11 h-14 rounded-full border-2 border-yellow-300 bg-amber-950 rotate-12 flex items-center justify-center">
+            <Sparkles className="w-5 h-5 text-yellow-300" />
           </div>
         </div>
         {badgeText && (
-          <span className="absolute bottom-1 inset-x-1 text-center bg-black/80 text-amber-300 text-[9px] font-bold py-0.5 rounded">
+          <span className="absolute bottom-1 inset-x-1 text-center bg-yellow-300 border-2 border-slate-900 text-slate-950 text-[9px] font-black py-0.5 rounded">
             {badgeText}
           </span>
         )}
@@ -124,94 +129,96 @@ export const Card: React.FC<CardProps> = ({
     <div
       onClick={!disabled ? onClick : undefined}
       className={`${sizeDimensions} ${defenseMode ? 'rotate-90 scale-90' : ''} ${getFrameBackground()} ${rarityInfo.borderClass} ${
-        selected ? 'ring-2 ring-amber-400 -translate-y-2 shadow-xl shadow-amber-500/40' : ''
-      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer card-3d-hover'} relative rounded-xl border-2 p-1.5 flex flex-col justify-between select-none overflow-hidden transition-all`}
+        selected ? 'ring-4 ring-rose-500 -translate-y-3' : ''
+      } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer card-3d-hover'} relative rounded-md border-[3px] p-1.5 flex flex-col justify-between select-none overflow-hidden transition-all`}
     >
       {rarityInfo.hasHolo && (
         <div className="pointer-events-none absolute inset-0 holo-glare z-10 opacity-75" />
       )}
 
-      {/* Tên lá bài & Hệ */}
-      <div className="relative z-20 flex items-center justify-between gap-1 bg-black/45 px-1.5 py-1 rounded border border-white/15">
-        <div className="truncate font-bold tracking-tight text-amber-100 leading-tight" title={`${card.vietnameseName} (${card.name})`}>
+      {/* Thanh Tên Bài & Hệ chuẩn H5 */}
+      <div className="relative z-20 flex items-center justify-between gap-1 bg-white/90 px-1.5 py-0.5 rounded border-2 border-slate-900 shadow-sm">
+        <div className="truncate font-extrabold tracking-tight text-slate-950 leading-tight" title={`${card.vietnameseName} (${card.name})`}>
           {card.vietnameseName}
         </div>
-        <span className="shrink-0 text-[9px] font-black px-1 py-0.2 rounded bg-white/10 text-amber-300">
+        <span className="shrink-0 text-[8px] font-black px-1 py-0.2 rounded bg-slate-900 text-amber-300">
           {card.category === 'MONSTER' ? card.attribute?.slice(0, 3) : card.category}
         </span>
       </div>
 
-      {/* Số sao Cấp độ (Level) hoặc Loại Phép/Bẫy */}
-      <div className="relative z-20 flex items-center justify-between px-1 my-0.5">
+      {/* Thanh Sao (Level) & Nhãn Độ Hiếm H5 (N / R / SR / UR / SSR) */}
+      <div className="relative z-20 flex items-center justify-between px-0.5 my-0.5">
         {card.category === 'MONSTER' && card.level ? (
-          <div className="flex items-center gap-0.5 overflow-hidden">
-            {Array.from({ length: Math.min(card.level, size === 'xs' ? 5 : 10) }).map((_, i) => (
-              <Star key={i} className="w-2.5 h-2.5 fill-amber-400 text-amber-300 drop-shadow" />
+          <div className="flex items-center gap-0.5 overflow-hidden bg-slate-900/80 px-1.5 py-0.5 rounded-full">
+            {Array.from({ length: Math.min(card.level, size === 'xs' ? 4 : 8) }).map((_, i) => (
+              <Star key={i} className="w-2.5 h-2.5 fill-yellow-400 text-yellow-300" />
             ))}
-            {size === 'xs' && card.level > 5 && (
-              <span className="text-[9px] text-amber-300 font-bold">Lv.{card.level}</span>
+            {card.level > (size === 'xs' ? 4 : 8) && (
+              <span className="text-[8px] text-yellow-300 font-black ml-0.5">★{card.level}</span>
             )}
           </div>
         ) : (
-          <span className="text-[9px] font-semibold text-emerald-200 flex items-center gap-0.5">
-            {card.category === 'SPELL' ? <Zap className="w-2.5 h-2.5 text-emerald-300" /> : <Flame className="w-2.5 h-2.5 text-rose-300" />}
-            [{card.race}]
+          <span className="text-[8px] font-black text-slate-950 bg-white/80 border border-slate-900 px-1 rounded flex items-center gap-0.5">
+            {card.category === 'SPELL' ? <Zap className="w-2.5 h-2.5 text-emerald-700" /> : <Flame className="w-2.5 h-2.5 text-rose-700" />}
+            {card.category === 'SPELL' ? 'PHÉP' : 'BẪY'}
           </span>
         )}
 
-        <span className={`text-[8px] px-1 py-0.2 rounded border font-bold ${rarityInfo.badgeClass}`}>
-          {card.rarity}
+        <span className={`text-[8px] px-1.5 py-0.2 rounded border-2 font-black ${rarityInfo.badgeClass}`}>
+          {rarityInfo.label}
         </span>
       </div>
 
-      {/* Khung hình ảnh */}
-      <div className="relative z-20 flex-1 mx-0.5 my-0.5 rounded border border-amber-200/30 overflow-hidden bg-slate-950 flex items-center justify-center">
+      {/* Khung Hình Ảnh Nhân Vật / Quái Thú */}
+      <div className="relative z-20 flex-1 mx-0.5 my-0.5 rounded border-2 border-slate-900 overflow-hidden bg-slate-900 flex items-center justify-center shadow-inner">
         {!imgError ? (
           <img
             src={card.imageUrl}
             alt={card.name}
             loading="lazy"
             onError={() => setImgError(true)}
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover object-top"
           />
         ) : (
           <div className={`w-full h-full bg-gradient-to-br ${card.artColor} flex flex-col items-center justify-center p-2 text-center`}>
-            <Sparkles className="w-6 h-6 text-white/80 mb-1" />
-            <span className="text-[10px] font-cinzel font-bold text-white drop-shadow">{card.name}</span>
+            <Sparkles className="w-6 h-6 text-white mb-1" />
+            <span className="text-[10px] font-bold text-white">{card.name}</span>
           </div>
         )}
 
+        {/* Huy hiệu Hiệu ứng góc dưới ảnh */}
         {card.effectType !== 'NONE' && size !== 'xs' && (
-          <span className="absolute bottom-1 right-1 bg-black/75 backdrop-blur-sm text-amber-300 border border-amber-400/40 text-[8px] font-semibold px-1.5 py-0.5 rounded">
-            ✨ Hiệu ứng
+          <span className="absolute bottom-1 right-1 bg-yellow-300 text-slate-950 border-2 border-slate-900 text-[8px] font-black px-1.5 py-0.2 rounded shadow">
+            ★ SKILL
           </span>
         )}
 
+        {/* Số lượng sở hữu trong kho */}
         {count !== undefined && (
-          <span className="absolute top-1 left-1 bg-slate-950/90 border border-amber-400/50 text-amber-300 text-[10px] font-black px-1.5 py-0.5 rounded shadow">
+          <span className="absolute top-1 left-1 bg-slate-950 border-2 border-yellow-400 text-yellow-300 text-[10px] font-black px-1.5 py-0.2 rounded">
             x{count}
           </span>
         )}
         {inDeckCount !== undefined && inDeckCount > 0 && (
-          <span className="absolute top-1 right-1 bg-emerald-600/95 border border-emerald-300 text-white text-[10px] font-black px-1.5 py-0.5 rounded shadow">
-            Trong Bộ: {inDeckCount}
+          <span className="absolute top-1 right-1 bg-emerald-500 border-2 border-slate-950 text-slate-950 text-[9px] font-black px-1.5 py-0.2 rounded">
+            ĐÃ XẾP: {inDeckCount}
           </span>
         )}
       </div>
 
-      {/* Mô tả ngắn */}
+      {/* Hộp Mô Tả Kỹ Năng (Chuẩn H5 sáng rõ) */}
       {showDescription && size !== 'xs' && (
-        <div className="relative z-20 bg-black/60 border border-white/15 rounded p-1 my-0.5 text-[9px] text-slate-200 leading-snug line-clamp-2 min-h-[28px]">
+        <div className="relative z-20 bg-amber-50/95 border-2 border-slate-900 rounded p-1 my-0.5 text-[9px] text-slate-900 font-semibold leading-snug line-clamp-2 min-h-[28px]">
           {card.description}
         </div>
       )}
 
-      {/* Chỉ số ATK / DEF ở chân thẻ bài */}
-      <div className="relative z-20 bg-black/75 border border-white/15 rounded px-1.5 py-0.5 flex items-center justify-between text-[10px] font-bold">
+      {/* Thanh Chỉ Số ATK / DEF Đậm Rõ Chuẩn H5 */}
+      <div className="relative z-20 bg-slate-950 border-2 border-slate-900 rounded px-1.5 py-0.5 flex items-center justify-between text-[10px] font-black">
         {card.category === 'MONSTER' ? (
           <>
             <span className={`flex items-center gap-0.5 ${displayAtk && card.atk && displayAtk > card.atk ? 'text-emerald-400' : displayAtk && card.atk && displayAtk < card.atk ? 'text-rose-400' : 'text-amber-300'}`}>
-              <Sword className="w-2.5 h-2.5 text-red-400" />
+              <Sword className="w-2.5 h-2.5 text-rose-400" />
               {displayAtk}
             </span>
             <span className={`flex items-center gap-0.5 ${displayDef && card.def && displayDef > card.def ? 'text-emerald-400' : 'text-sky-300'}`}>
@@ -220,15 +227,15 @@ export const Card: React.FC<CardProps> = ({
             </span>
           </>
         ) : (
-          <span className="w-full text-center text-[9px] tracking-wider uppercase text-slate-300">
-            {card.category === 'SPELL' ? '⚡ BÀI PHÉP THUẬT' : '🪤 BÀI CẠM BẪY'}
+          <span className="w-full text-center text-[9px] tracking-wider uppercase text-yellow-300">
+            {card.category === 'SPELL' ? '⚡ THẺ PHÉP H5' : '🪤 THẺ BẪY H5'}
           </span>
         )}
       </div>
 
       {badgeText && (
         <div className="absolute inset-x-0 bottom-7 z-30 flex justify-center pointer-events-none">
-          <span className="bg-amber-500 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded-full shadow-lg">
+          <span className="bg-yellow-300 border-2 border-slate-950 text-slate-950 font-black text-[9px] px-2 py-0.5 rounded shadow">
             {badgeText}
           </span>
         </div>

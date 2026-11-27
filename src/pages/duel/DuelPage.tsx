@@ -30,16 +30,19 @@ import { Trophy, Skull, Gem, RotateCcw } from 'lucide-react'
 
 interface DuelPageProps {
   playerDeckIds: string[]
-  onWinDuel: (rewardGems: number, opponentName: string) => void
+  clearedStages: number[]
+  onWinDuel: (rewardGems: number, opponentName: string, rewardCardId?: string, stageNumber?: number) => void
   onInspectCard: (card: YugiohCard) => void
 }
 
 export const DuelPage: React.FC<DuelPageProps> = ({
   playerDeckIds,
+  clearedStages,
   onWinDuel,
   onInspectCard
 }) => {
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentAIProfile>(AI_OPPONENTS[0])
+  const [currentStageNumber, setCurrentStageNumber] = useState<number | undefined>(undefined)
   const [duelStarted, setDuelStarted] = useState(false)
 
   // Trạng thái máu (LP) & lượt đấu
@@ -96,7 +99,8 @@ export const DuelPage: React.FC<DuelPageProps> = ({
   }
 
   // Khởi tạo trận đấu mới
-  const startNewDuel = (opp: OpponentAIProfile = selectedOpponent) => {
+  const startNewDuel = (opp: OpponentAIProfile = selectedOpponent, stageNum?: number) => {
+    setCurrentStageNumber(stageNum)
     const validIds = playerDeckIds.length >= GAME_CFG.DECK_MIN_CARDS ? playerDeckIds : STARTER_DECK_IDS
     const pCards = shuffleCards(validIds.map(id => CARD_MAP[id]).filter(Boolean))
     const aCards = shuffleCards(opp.deckCardIds.map(id => CARD_MAP[id]).filter(Boolean))
@@ -153,7 +157,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
       setWinner('PLAYER')
       setWinReason(`Điểm gốc (LP) của ${selectedOpponent.name} đã về 0!`)
       addLog('SYSTEM', `🏆 CHIẾN THẮNG! Bạn đã đánh bại ${selectedOpponent.name} và nhận +${selectedOpponent.rewardGems} Gems!`, 'win')
-      onWinDuel(selectedOpponent.rewardGems, selectedOpponent.name)
+      onWinDuel(selectedOpponent.rewardGems, selectedOpponent.name, selectedOpponent.rewardCardId, currentStageNumber)
       sfx.playVictory()
       confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } })
     } else if (playerLP <= 0) {
@@ -1295,6 +1299,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     return (
       <BotSelect
         selectedOpponent={selectedOpponent}
+        clearedStages={clearedStages}
         onSelectOpponent={setSelectedOpponent}
         onStartDuel={startNewDuel}
       />
@@ -1306,51 +1311,58 @@ export const DuelPage: React.FC<DuelPageProps> = ({
       {/* Thông báo nổi giữa màn hình */}
       {bannerAlert && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none animate-bounce">
-          <div className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-cinzel font-black text-sm shadow-2xl border-2 border-white">
+          <div className="px-6 py-2.5 rounded-lg bg-yellow-300 text-slate-950 font-black text-sm pixel-box">
             {bannerAlert}
           </div>
         </div>
       )}
 
-      {/* Bảng Thông Báo Thắng / Thua */}
+      {/* Bảng Thông Báo Thắng / Thua Pixel RPG */}
       {winner && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="max-w-md w-full rounded-3xl border-2 border-amber-400 bg-slate-900 p-7 text-center space-y-5 shadow-2xl">
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="max-w-md w-full pixel-box bg-amber-50 p-7 text-center space-y-5">
+            <div className="mx-auto w-16 h-16 rounded-xl bg-yellow-300 border-2 border-slate-900 flex items-center justify-center">
               {winner === 'PLAYER' ? (
-                <Trophy className="w-10 h-10 text-amber-400" />
+                <Trophy className="w-10 h-10 text-amber-800" />
               ) : (
-                <Skull className="w-10 h-10 text-rose-500" />
+                <Skull className="w-10 h-10 text-rose-600" />
               )}
             </div>
             <div>
-              <h2 className="font-cinzel text-3xl font-black text-amber-300">
-                {winner === 'PLAYER' ? 'YOU WIN! CHIẾN THẮNG!' : 'YOU LOSE! THẤT BẠI!'}
+              <h2 className="text-3xl font-black text-slate-950">
+                {winner === 'PLAYER' ? '🏆 YOU WIN! CHIẾN THẮNG!' : '💀 YOU LOSE! THẤT BẠI!'}
               </h2>
-              <p className="text-xs text-slate-300 mt-1">{winReason}</p>
+              <p className="text-xs font-bold text-slate-700 mt-1">{winReason}</p>
             </div>
-            <p className="text-xs italic text-amber-100 bg-slate-950 p-3.5 rounded-xl border border-slate-800">
+            <p className="text-xs italic font-semibold text-slate-900 bg-white p-3.5 rounded-lg border-2 border-slate-900">
               "{winner === 'PLAYER' ? selectedOpponent.quoteLose : selectedOpponent.quoteWin}"
             </p>
             {winner === 'PLAYER' && (
-              <div className="py-2 px-4 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-bold text-sm inline-flex items-center gap-2">
-                <Gem className="w-4 h-4" />
-                <span>Phần thưởng chiến thắng: +{selectedOpponent.rewardGems} Gems!</span>
+              <div className="space-y-2">
+                <div className="py-2 px-4 rounded-lg bg-emerald-200 border-2 border-slate-900 text-slate-950 font-black text-sm inline-flex items-center gap-2">
+                  <Gem className="w-4 h-4 text-emerald-800" />
+                  <span>Phần thưởng: +{selectedOpponent.rewardGems} Gems!</span>
+                </div>
+                {selectedOpponent.rewardCardId && CARD_MAP[selectedOpponent.rewardCardId] && (
+                  <div className="p-2.5 rounded-lg bg-yellow-200 border-2 border-slate-900 text-slate-950 font-black text-xs">
+                    🎁 Nhận thêm 1 thẻ bài Boss: [{CARD_MAP[selectedOpponent.rewardCardId].vietnameseName}] vào Kho!
+                  </div>
+                )}
               </div>
             )}
             <div className="flex items-center gap-3 pt-2">
               <button
-                onClick={() => startNewDuel(selectedOpponent)}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 hover:brightness-110"
+                onClick={() => startNewDuel(selectedOpponent, currentStageNumber)}
+                className="flex-1 py-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs pixel-btn flex items-center justify-center gap-1.5"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Tái Đấu Ngay</span>
               </button>
               <button
                 onClick={() => setDuelStarted(false)}
-                className="flex-1 py-3 rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs"
+                className="flex-1 py-3 rounded-lg bg-white hover:bg-slate-200 text-slate-950 font-black text-xs pixel-btn"
               >
-                Đổi Đối Thủ
+                Về Bản Đồ Cốt Truyện
               </button>
             </div>
           </div>

@@ -1,6 +1,6 @@
 // ============================================================================
-// THANH ĐIỀU HƯỚNG TRÊN CÙNG - HEADER (src/ui/Header.tsx)
-// Hiển thị Logo, 3 nút chuyển trang, số Gems, Nút Bật/Tắt Âm Thanh và Nút Reset
+// THANH ĐIỀU HƯỚNG PIXEL H5 TƯƠI SÁNG - HEADER (src/ui/Header.tsx)
+// Hiển thị Logo Pixel, 3 nút Cốt Truyện / Mở Gói / Bộ Bài, Gems & Âm Thanh
 // ============================================================================
 
 import React, { useState } from 'react'
@@ -48,38 +48,38 @@ export const Header: React.FC<HeaderProps> = ({
   }
 
   return (
-    <header className="border-b border-amber-500/25 bg-slate-950/90 backdrop-blur-md sticky top-0 z-40">
+    <header className="border-b-4 border-slate-900 bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 sticky top-0 z-40 shadow-[0_4px_0_#0f172a]">
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-        {/* Logo */}
+        {/* Logo Pixel H5 */}
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border border-yellow-200">
-            <Sparkles className="w-6 h-6 text-slate-950" />
+          <div className="w-11 h-11 rounded-lg bg-rose-500 border-[3px] border-slate-900 shadow-[3px_3px_0px_#0f172a] flex items-center justify-center">
+            <Sparkles className="w-6 h-6 text-yellow-300" />
           </div>
           <div>
-            <h1 className="font-cinzel text-lg md:text-xl font-black tracking-wider bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-500 bg-clip-text text-transparent">
-              YU-GI-OH! MILLENNIUM NEXUS
+            <h1 className="font-pixel text-xs md:text-sm font-black tracking-tight text-slate-950">
+              YU-GI-OH! H5 PIXEL
             </h1>
-            <p className="text-[11px] text-slate-400">
-              Speed Duel Arena • Booster Pack Simulator • Deck Builder
+            <p className="text-xs font-extrabold text-rose-800 mt-0.5">
+              Cốt Truyện Anime • Thẻ Bài H5 • Đấu Trường
             </p>
           </div>
         </div>
 
-        {/* 3 Nút chuyển màn hình chơi */}
-        <nav className="flex items-center gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+        {/* 3 Nút chuyển màn hình chơi phong cách Pixel RPG */}
+        <nav className="flex items-center gap-2 bg-amber-100 p-1.5 rounded-lg border-[3px] border-slate-900 shadow-[3px_3px_0px_#0f172a]">
           <button
             onClick={() => {
               sfx.playClick()
               onSelectTab('DUEL')
             }}
-            className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            className={`px-3.5 py-2 rounded font-black text-xs flex items-center gap-1.5 transition-all ${
               activeTab === 'DUEL'
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/25'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                ? 'bg-rose-500 text-white border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a]'
+                : 'text-slate-900 hover:bg-amber-200'
             }`}
           >
             <Swords className="w-4 h-4" />
-            <span>Đấu Trường (Duel)</span>
+            <span>Cốt Truyện & Đấu</span>
           </button>
 
           <button
@@ -87,14 +87,14 @@ export const Header: React.FC<HeaderProps> = ({
               sfx.playClick()
               onSelectTab('PACKS')
             }}
-            className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            className={`px-3.5 py-2 rounded font-black text-xs flex items-center gap-1.5 transition-all ${
               activeTab === 'PACKS'
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/25'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                ? 'bg-sky-400 text-slate-950 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a]'
+                : 'text-slate-900 hover:bg-amber-200'
             }`}
           >
             <PackageOpen className="w-4 h-4" />
-            <span>Mở Gói Bài (Shop)</span>
+            <span>Gacha Gói Bài</span>
           </button>
 
           <button
@@ -102,10 +102,10 @@ export const Header: React.FC<HeaderProps> = ({
               sfx.playClick()
               onSelectTab('DECK')
             }}
-            className={`px-4 py-2 rounded-xl font-bold text-xs flex items-center gap-2 transition-all ${
+            className={`px-3.5 py-2 rounded font-black text-xs flex items-center gap-1.5 transition-all ${
               activeTab === 'DECK'
-                ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/25'
-                : 'text-slate-300 hover:text-white hover:bg-slate-800'
+                ? 'bg-emerald-400 text-slate-950 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a]'
+                : 'text-slate-900 hover:bg-amber-200'
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -115,28 +115,28 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Thông tin Gems, Kho Bài, Số Trận Thắng & Âm Thanh */}
         <div className="flex items-center gap-2">
-          <div className="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center gap-1.5 text-amber-300 font-black text-xs">
-            <Gem className="w-4 h-4 text-amber-400 fill-amber-400/30" />
+          <div className="px-3 py-1.5 rounded bg-yellow-300 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] flex items-center gap-1.5 text-slate-950 font-black text-xs">
+            <Gem className="w-4 h-4 text-rose-600 fill-rose-400" />
             <span>{gems.toLocaleString()} Gems</span>
           </div>
 
-          <div className="hidden sm:flex px-3 py-1.5 rounded-xl bg-purple-500/15 border border-purple-500/30 items-center gap-1.5 text-purple-200 font-bold text-xs">
-            <Layers className="w-3.5 h-3.5 text-purple-400" />
+          <div className="hidden sm:flex px-3 py-1.5 rounded bg-purple-200 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] items-center gap-1.5 text-slate-950 font-black text-xs">
+            <Layers className="w-3.5 h-3.5 text-purple-700" />
             <span>Kho: {uniqueOwnedCount}/{totalCardCount}</span>
           </div>
 
-          <div className="hidden md:flex px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 items-center gap-1.5 text-emerald-300 font-bold text-xs">
-            <Trophy className="w-3.5 h-3.5 text-emerald-400" />
+          <div className="hidden md:flex px-3 py-1.5 rounded bg-emerald-200 border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] items-center gap-1.5 text-slate-950 font-black text-xs">
+            <Trophy className="w-3.5 h-3.5 text-emerald-700" />
             <span>{wins} Thắng</span>
           </div>
 
           <button
             onClick={handleToggleSound}
             title={muted ? 'Bật hiệu ứng âm thanh' : 'Tắt hiệu ứng âm thanh'}
-            className={`p-2 rounded-xl border transition ${
+            className={`p-2 rounded border-2 border-slate-900 shadow-[2px_2px_0px_#0f172a] transition ${
               muted
-                ? 'border-slate-800 bg-slate-900 text-slate-500 hover:text-slate-300'
-                : 'border-amber-500/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20'
+                ? 'bg-slate-200 text-slate-600'
+                : 'bg-sky-300 text-slate-950 hover:bg-sky-200'
             }`}
           >
             {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
@@ -145,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onResetSave}
             title="Đặt lại dữ liệu gốc"
-            className="p-2 rounded-xl border border-slate-800 bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-amber-300 transition"
+            className="p-2 rounded border-2 border-slate-900 bg-white hover:bg-rose-200 text-slate-900 shadow-[2px_2px_0px_#0f172a] transition"
           >
             <RotateCcw className="w-4 h-4" />
           </button>

@@ -1,6 +1,6 @@
 // ============================================================================
-// GIAO DIỆN BÀN ĐẤU CHÍNH - DUEL BOARD (src/pages/duel/DuelBoard.tsx)
-// Hiển thị thanh Máu (LP), Sân Địch, Sân Bạn, các nút chuyển Phase và Bài Trên Tay
+// GIAO DIỆN BÀN ĐẤU PIXEL YU-GI-OH! H5 (src/pages/duel/DuelBoard.tsx)
+// Thảm đấu tươi sáng, viền Pixel rõ nét, nút bấm trực quan chuẩn game H5
 // ============================================================================
 
 import React from 'react'
@@ -13,7 +13,7 @@ import {
   OpponentAIProfile
 } from '../../types/game'
 import { Card } from '../../ui/Card'
-import { Swords, Shield, Zap, Flame, ArrowRight, Eye } from 'lucide-react'
+import { Swords, Shield, Zap, Flame, ArrowRight, Eye, LogOut } from 'lucide-react'
 
 interface DuelBoardProps {
   playerLP: number
@@ -24,7 +24,6 @@ interface DuelBoardProps {
   selectedOpponent: OpponentAIProfile
   hasNormalSummoned: boolean
 
-  // Các vùng bài
   playerDeckCount: number
   playerHand: YugiohCard[]
   playerMonsters: (FieldMonster | null)[]
@@ -37,13 +36,11 @@ interface DuelBoardProps {
   aiBackrow: (FieldSpellTrap | null)[]
   aiGYCount: number
 
-  // Trạng thái chọn bài
   selectedHandIndex: number | null
   selectedAttackerSlot: number | null
   onSelectHandIndex: (idx: number | null) => void
   onSelectAttackerSlot: (slot: number | null) => void
 
-  // Sự kiện hành động của người chơi
   onSummonMonster: (handIdx: number, pos: 'ATK' | 'DEF') => void
   onActivateSpellFromHand: (handIdx: number) => void
   onSetSpellTrapFromHand: (handIdx: number) => void
@@ -100,21 +97,21 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Thanh Trạng Thái Máu (LP) & Lượt Đấu */}
-      <div className="rounded-2xl border border-amber-500/30 bg-slate-900/95 p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
+      {/* Thanh Trạng Thái Máu (LP) Pixel H5 Tươi Sáng */}
+      <div className="pixel-box bg-gradient-to-r from-emerald-200 via-yellow-100 to-rose-200 p-4 flex flex-wrap items-center justify-between gap-4">
         {/* Máu Người Chơi */}
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center font-cinzel font-black text-slate-950 text-lg shadow">
-            P1
+          <div className="w-12 h-12 rounded-lg border-2 border-slate-900 bg-amber-400 flex items-center justify-center font-pixel text-slate-950 text-sm shadow-sm">
+            👑
           </div>
           <div>
-            <div className="text-xs font-bold text-slate-300">BẠN (Bài Thủ)</div>
-            <div className="text-xl font-black text-emerald-400 tracking-tight">
+            <div className="text-xs font-black text-slate-800 uppercase">BẠN (YUGI H5)</div>
+            <div className="text-xl font-black text-emerald-800 tracking-tight">
               LP: {playerLP}
             </div>
-            <div className="w-32 h-2 rounded-full bg-slate-800 overflow-hidden mt-0.5">
+            <div className="w-36 h-3 rounded border-2 border-slate-900 bg-white overflow-hidden mt-0.5">
               <div
-                className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500"
+                className="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-500"
                 style={{ width: `${Math.min(100, (playerLP / GAME_CFG.START_LP) * 100)}%` }}
               />
             </div>
@@ -123,18 +120,16 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
 
         {/* Chỉ báo Lượt & Giai đoạn (Phase) */}
         <div className="flex flex-col items-center gap-1.5">
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-cinzel font-bold text-xs">
-              LƯỢT {turnNumber} • {turnOwner === 'PLAYER' ? 'LƯỢT CỦA BẠN' : `LƯỢT CỦA ${selectedOpponent.name}`}
-            </span>
-          </div>
+          <span className="px-3 py-1 rounded bg-slate-900 text-yellow-300 font-pixel text-[10px]">
+            TURN {turnNumber} • {turnOwner === 'PLAYER' ? 'LƯỢT CỦA BẠN' : `LƯỢT CỦA ${selectedOpponent.name}`}
+          </span>
 
-          <div className="flex items-center gap-1.5 text-[11px] font-bold">
-            <span className={`px-2.5 py-1 rounded-lg border ${phase === 'MAIN1' ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+          <div className="flex items-center gap-1.5 text-[11px] font-black">
+            <span className={`px-2.5 py-1 rounded border-2 border-slate-900 ${phase === 'MAIN1' ? 'bg-amber-400 text-slate-950 shadow-[2px_2px_0px_#0f172a]' : 'bg-white text-slate-500'}`}>
               1. MAIN PHASE
             </span>
-            <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
-            <span className={`px-2.5 py-1 rounded-lg border ${phase === 'BATTLE' ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
+            <ArrowRight className="w-3.5 h-3.5 text-slate-900" />
+            <span className={`px-2.5 py-1 rounded border-2 border-slate-900 ${phase === 'BATTLE' ? 'bg-rose-500 text-white shadow-[2px_2px_0px_#0f172a]' : 'bg-white text-slate-500'}`}>
               2. BATTLE PHASE
             </span>
           </div>
@@ -143,41 +138,46 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
         {/* Máu Đối Thủ AI */}
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <div className="text-xs font-bold text-amber-300">{selectedOpponent.name}</div>
-            <div className="text-xl font-black text-rose-400 tracking-tight">
+            <div className="text-xs font-black text-rose-900">{selectedOpponent.name}</div>
+            <div className="text-xl font-black text-rose-700 tracking-tight">
               LP: {aiLP}
             </div>
-            <div className="w-32 h-2 rounded-full bg-slate-800 overflow-hidden mt-0.5 ml-auto">
+            <div className="w-36 h-3 rounded border-2 border-slate-900 bg-white overflow-hidden mt-0.5 ml-auto">
               <div
                 className="h-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-500"
                 style={{ width: `${Math.min(100, (aiLP / GAME_CFG.START_LP) * 100)}%` }}
               />
             </div>
           </div>
-          <div className="w-11 h-11 rounded-xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-2xl">
+          <div className="w-12 h-12 rounded-lg bg-rose-300 border-2 border-slate-900 flex items-center justify-center text-2xl shadow-sm">
             {selectedOpponent.avatarEmoji}
           </div>
         </div>
       </div>
 
-      {/* BÀN ĐẤU (3 Ô PHÉP/BẪY + 3 Ô QUÁI THÚ CỦA ĐỊCH VÀ BẠN) */}
-      <div className="rounded-3xl border-2 border-indigo-500/30 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-950/50 via-slate-950 to-slate-950 p-5 space-y-5 shadow-2xl relative">
-        <div className="flex items-center justify-between text-xs text-slate-400 px-2">
-          <div className="flex items-center gap-3">
-            <span>🎴 Bài trên tay đối thủ: <strong className="text-amber-300">{aiHandCount}</strong></span>
-            <span>📚 Bộ bài: <strong className="text-slate-200">{aiDeckCount}</strong></span>
+      {/* BÀN ĐẤU PIXEL ART SÁNG RÕ (THẢM ĐẤU VÀNG CÁT & XANH NGỌC) */}
+      <div className="pixel-box bg-gradient-to-b from-rose-100 via-amber-100 to-sky-100 p-5 space-y-5 relative">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 px-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="px-2.5 py-1 rounded bg-white border-2 border-slate-900">
+              🎴 Tay đối thủ: <strong className="text-rose-700">{aiHandCount}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded bg-white border-2 border-slate-900">
+              📚 Bộ bài: <strong className="text-slate-950">{aiDeckCount}</strong>
+            </span>
             <button
               onClick={onOpenAiGY}
-              className="px-2 py-0.5 rounded-lg bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-300 transition"
+              className="px-2.5 py-1 rounded bg-purple-200 border-2 border-slate-900 hover:bg-purple-300 text-slate-950 font-black transition"
             >
-              🪦 Xem Mộ Địch: <strong>{aiGYCount}</strong>
+              🪦 Xem Mộ Địch: {aiGYCount}
             </button>
           </div>
           <button
             onClick={onExitDuel}
-            className="text-xs text-slate-400 hover:text-amber-300 underline"
+            className="px-3 py-1 rounded bg-white hover:bg-rose-200 border-2 border-slate-900 text-xs font-black text-slate-900 flex items-center gap-1"
           >
-            Thoát trận đấu
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Rời Bàn Đấu</span>
           </button>
         </div>
 
@@ -186,9 +186,9 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
           {aiBackrow.map((slot, idx) => (
             <div
               key={`aiback-${idx}`}
-              className="h-36 rounded-2xl border border-dashed border-rose-500/30 bg-rose-950/10 flex flex-col items-center justify-center p-2 relative"
+              className="h-36 rounded-xl border-2 border-dashed border-rose-800/50 bg-rose-200/50 flex flex-col items-center justify-center p-2 relative"
             >
-              <span className="absolute top-1.5 left-2 text-[9px] font-bold text-rose-400/50 uppercase">
+              <span className="absolute top-1 left-2 text-[9px] font-black text-rose-900/70 uppercase">
                 Phép / Bẫy Địch #{idx + 1}
               </span>
               {slot ? (
@@ -196,10 +196,10 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                   card={slot.card}
                   size="xs"
                   faceDown={slot.faceDown}
-                  badgeText="ĐANG ÚP"
+                  badgeText="BÀI ÚP"
                 />
               ) : (
-                <span className="text-[10px] text-slate-600">Trống</span>
+                <span className="text-[10px] font-bold text-rose-900/40">Ô Trống</span>
               )}
             </div>
           ))}
@@ -220,13 +220,13 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                     onInspectCard(mon.card)
                   }
                 }}
-                className={`h-44 rounded-2xl border-2 flex flex-col items-center justify-center p-2 relative transition-all ${
+                className={`h-44 rounded-xl border-[3px] flex flex-col items-center justify-center p-2 relative transition-all ${
                   isTargetable
-                    ? 'border-rose-500 bg-rose-500/20 cursor-pointer ring-2 ring-rose-400 animate-pulse'
-                    : 'border-amber-500/25 bg-amber-950/10'
+                    ? 'border-rose-600 bg-rose-300/80 cursor-pointer ring-4 ring-yellow-400 animate-pulse'
+                    : 'border-slate-900/40 bg-amber-200/60'
                 }`}
               >
-                <span className="absolute top-1.5 left-2 text-[9px] font-bold text-amber-400/50 uppercase">
+                <span className="absolute top-1 left-2 text-[9px] font-black text-amber-950/70 uppercase">
                   Quái Thú Địch #{idx + 1}
                 </span>
                 {mon ? (
@@ -237,11 +237,11 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                       defenseMode={mon.position === 'DEF'}
                       customAtk={mon.currentAtk}
                       customDef={mon.currentDef}
-                      badgeText={isTargetable ? '🎯 NHẤN ĐỂ ĐÁNH!' : `${mon.position} ${mon.position === 'ATK' ? mon.currentAtk : mon.currentDef}`}
+                      badgeText={isTargetable ? '🎯 ĐÁNH MỤC TIÊU!' : `${mon.position} ${mon.position === 'ATK' ? mon.currentAtk : mon.currentDef}`}
                     />
                   </div>
                 ) : (
-                  <span className="text-[10px] text-slate-600">Trống</span>
+                  <span className="text-[10px] font-bold text-amber-900/40">Ô Trống</span>
                 )}
               </div>
             )
@@ -249,21 +249,21 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
         </div>
 
         {/* Dải Phân Cách Giữa Sân + Nút Chuyển Phase / Tấn Công Trực Diện */}
-        <div className="py-2 border-y border-amber-500/20 flex flex-wrap items-center justify-between gap-3 px-3">
-          <div className="text-xs text-slate-300 flex items-center gap-2">
+        <div className="py-2.5 px-4 rounded-xl bg-white/90 border-2 border-slate-900 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
             {phase === 'MAIN1' && turnOwner === 'PLAYER' && (
               <span>
-                💡 <strong>Main Phase:</strong> Chọn bài dưới tay để Triệu hồi / Kích hoạt Phép / Úp Bẫy.
+                💡 <strong>Main Phase:</strong> Chọn lá bài trên tay bên dưới để Triệu hồi Quái thú / Dùng Phép / Úp Bẫy!
               </span>
             )}
             {phase === 'BATTLE' && turnOwner === 'PLAYER' && (
-              <span className="text-rose-300 font-semibold">
-                ⚔️ <strong>Battle Phase:</strong> Chọn quái thú thế Công của bạn, sau đó chọn mục tiêu của đối thủ!
+              <span className="text-rose-700 font-black">
+                ⚔️ <strong>Battle Phase:</strong> Bấm vào quái thú thế Công của bạn, rồi bấm vào mục tiêu địch để chém!
               </span>
             )}
             {turnOwner === 'AI' && (
-              <span className="text-amber-300 animate-pulse">
-                ⏳ {selectedOpponent.name} đang suy tính nước đi...
+              <span className="text-amber-800 font-black animate-pulse">
+                ⏳ {selectedOpponent.name} đang ra bài...
               </span>
             )}
           </div>
@@ -275,7 +275,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
               !enemyHasMonsters && (
                 <button
                   onClick={() => onAttackTarget(selectedAttackerSlot, 'DIRECT')}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 text-white font-black text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/40 animate-bounce"
+                  className="px-4 py-2 rounded bg-rose-500 hover:bg-rose-400 text-white font-black text-xs pixel-btn flex items-center gap-1.5 animate-bounce"
                 >
                   <Swords className="w-4 h-4" />
                   <span>TẤN CÔNG TRỰC DIỆN!</span>
@@ -285,7 +285,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
             {turnOwner === 'PLAYER' && phase === 'MAIN1' && (
               <button
                 onClick={onEnterBattlePhase}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition"
+                className="px-4 py-2 rounded bg-rose-500 hover:bg-rose-400 text-white font-black text-xs pixel-btn flex items-center gap-1.5"
               >
                 <Swords className="w-4 h-4" />
                 <span>Vào Battle Phase</span>
@@ -295,7 +295,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
             {turnOwner === 'PLAYER' && (
               <button
                 onClick={onEndTurn}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition"
+                className="px-4 py-2 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1.5"
               >
                 <ArrowRight className="w-4 h-4" />
                 <span>Kết Thúc Lượt</span>
@@ -334,15 +334,15 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                     onInspectCard(mon.card)
                   }
                 }}
-                className={`h-48 rounded-2xl border-2 flex flex-col items-center justify-center p-2 relative transition-all ${
+                className={`h-48 rounded-xl border-[3px] flex flex-col items-center justify-center p-2 relative transition-all ${
                   isSelectedAttacker
-                    ? 'border-amber-400 bg-amber-500/20 ring-2 ring-amber-300'
+                    ? 'border-slate-950 bg-yellow-300 ring-4 ring-rose-500'
                     : canAttack
-                    ? 'border-rose-400/80 bg-rose-950/20 hover:border-rose-300'
-                    : 'border-amber-500/30 bg-amber-950/15'
+                    ? 'border-rose-600 bg-amber-200 hover:bg-yellow-200'
+                    : 'border-slate-900/40 bg-sky-200/70'
                 }`}
               >
-                <span className="absolute top-1.5 left-2 text-[9px] font-bold text-amber-400/60 uppercase">
+                <span className="absolute top-1 left-2 text-[9px] font-black text-slate-800/70 uppercase">
                   Quái Thú Bạn #{idx + 1}
                 </span>
                 {mon ? (
@@ -367,14 +367,14 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                           e.stopPropagation()
                           onToggleMonsterPosition(idx)
                         }}
-                        className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30"
+                        className="text-[10px] font-black px-2 py-0.5 rounded bg-white hover:bg-yellow-200 text-slate-950 border-2 border-slate-900"
                       >
                         Đổi Công/Thủ
                       </button>
                     )}
                   </div>
                 ) : (
-                  <span className="text-[10px] text-slate-600">Trống</span>
+                  <span className="text-[10px] font-bold text-slate-700/40">Ô Trống</span>
                 )}
               </div>
             )
@@ -389,9 +389,9 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
               onClick={() => {
                 if (slot) onActivateSetBackrow(idx)
               }}
-              className="h-36 rounded-2xl border border-dashed border-emerald-500/30 bg-emerald-950/10 flex flex-col items-center justify-center p-2 relative cursor-pointer hover:border-emerald-400/60 transition"
+              className="h-36 rounded-xl border-2 border-dashed border-emerald-800/50 bg-emerald-200/60 flex flex-col items-center justify-center p-2 relative cursor-pointer hover:bg-emerald-200 transition"
             >
-              <span className="absolute top-1.5 left-2 text-[9px] font-bold text-emerald-400/60 uppercase">
+              <span className="absolute top-1 left-2 text-[9px] font-black text-emerald-950/70 uppercase">
                 Phép / Bẫy Bạn #{idx + 1}
               </span>
               {slot ? (
@@ -401,39 +401,43 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                   badgeText={slot.card.category === 'TRAP' ? '🪤 BẪY ÚP SẴN' : '⚡ NHẤN KÍCH HOẠT'}
                 />
               ) : (
-                <span className="text-[10px] text-slate-600">Trống</span>
+                <span className="text-[10px] font-bold text-emerald-900/40">Ô Trống</span>
               )}
             </div>
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-xs text-slate-400 px-2 pt-1">
-          <div className="flex items-center gap-4">
-            <span>🎴 Bài trên tay: <strong className="text-amber-300">{playerHand.length}</strong></span>
-            <span>📚 Bộ bài còn: <strong className="text-slate-200">{playerDeckCount}</strong></span>
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-800 px-2 pt-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="px-2.5 py-1 rounded bg-white border-2 border-slate-900">
+              🎴 Bài trên tay: <strong className="text-amber-700">{playerHand.length}</strong>
+            </span>
+            <span className="px-2.5 py-1 rounded bg-white border-2 border-slate-900">
+              📚 Bộ bài còn: <strong className="text-slate-950">{playerDeckCount}</strong>
+            </span>
             <button
               onClick={onOpenPlayerGY}
-              className="px-2 py-0.5 rounded-lg bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-300 transition"
+              className="px-2.5 py-1 rounded bg-purple-200 border-2 border-slate-900 hover:bg-purple-300 text-slate-950 font-black transition"
             >
-              🪦 Xem Mộ Bạn: <strong>{playerGYCount}</strong>
+              🪦 Xem Mộ Bạn: {playerGYCount}
             </button>
           </div>
-          <span className="text-[11px] text-amber-300">
+          <span className="px-3 py-1 rounded bg-yellow-300 border-2 border-slate-900 text-[11px] font-black text-slate-950">
             {hasNormalSummoned ? '✓ Đã Triệu hồi thường lượt này' : '★ Còn 1 lượt Triệu hồi thường'}
           </span>
         </div>
       </div>
 
-      {/* KHU VỰC BÀI TRÊN TAY CỦA BẠN & THANH NÚT HÀNH ĐỘNG */}
-      <div className="rounded-3xl border border-amber-500/30 bg-slate-900/90 p-5 space-y-4">
+      {/* KHU VỰC BÀI TRÊN TAY CỦA BẠN & THANH NÚT HÀNH ĐỘNG PIXEL */}
+      <div className="pixel-box bg-amber-100 p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-cinzel text-base font-black text-amber-300">
-            Bài Trên Tay Của Bạn ({playerHand.length} lá)
+          <h3 className="text-base font-black text-slate-950">
+            🎴 Bài Trên Tay Của Bạn ({playerHand.length} lá)
           </h3>
 
           {selectedHandCard && turnOwner === 'PLAYER' && phase === 'MAIN1' && (
-            <div className="flex flex-wrap items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-amber-400/50">
-              <span className="text-xs font-bold text-amber-200 mr-1">
+            <div className="flex flex-wrap items-center gap-2 bg-white px-3 py-2 rounded-lg border-2 border-slate-900 shadow-sm">
+              <span className="text-xs font-black text-slate-950 mr-1">
                 [{selectedHandCard.vietnameseName}]:
               </span>
 
@@ -441,14 +445,14 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                 <>
                   <button
                     onClick={() => onSummonMonster(selectedHandIndex!, 'ATK')}
-                    className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1"
+                    className="px-3 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1"
                   >
                     <Swords className="w-3.5 h-3.5" />
                     <span>Triệu Hồi Công (ATK {selectedHandCard.atk})</span>
                   </button>
                   <button
                     onClick={() => onSummonMonster(selectedHandIndex!, 'DEF')}
-                    className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1"
+                    className="px-3 py-1.5 rounded bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1"
                   >
                     <Shield className="w-3.5 h-3.5" />
                     <span>Đặt Thủ (DEF {selectedHandCard.def})</span>
@@ -460,14 +464,14 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
                 <>
                   <button
                     onClick={() => onActivateSpellFromHand(selectedHandIndex!)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1"
+                    className="px-3 py-1.5 rounded bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1"
                   >
                     <Zap className="w-3.5 h-3.5" />
                     <span>Kích Hoạt Phép Ngay</span>
                   </button>
                   <button
                     onClick={() => onSetSpellTrapFromHand(selectedHandIndex!)}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
+                    className="px-3 py-1.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-950 font-black text-xs pixel-btn"
                   >
                     Úp Xuống Sân
                   </button>
@@ -477,7 +481,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
               {selectedHandCard.category === 'TRAP' && (
                 <button
                   onClick={() => onSetSpellTrapFromHand(selectedHandIndex!)}
-                  className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center gap-1"
+                  className="px-3 py-1.5 rounded bg-rose-400 hover:bg-rose-300 text-slate-950 font-black text-xs pixel-btn flex items-center gap-1"
                 >
                   <Flame className="w-3.5 h-3.5" />
                   <span>Úp Bẫy Phản Đòn</span>
@@ -486,7 +490,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
 
               <button
                 onClick={() => onInspectCard(selectedHandCard)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white text-xs flex items-center gap-1"
+                className="px-2.5 py-1.5 rounded bg-amber-100 hover:bg-amber-200 border-2 border-slate-900 text-slate-950 font-black text-xs flex items-center gap-1"
               >
                 <Eye className="w-3.5 h-3.5" />
                 <span>Chi Tiết</span>
@@ -497,7 +501,7 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
 
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2 min-h-[200px]">
           {playerHand.length === 0 ? (
-            <p className="text-xs text-slate-500">Bạn đã đánh hết bài trên tay.</p>
+            <p className="text-xs font-bold text-slate-600">Bạn đã đánh hết bài trên tay.</p>
           ) : (
             playerHand.map((card, idx) => (
               <div key={`${card.id}-hand-${idx}`} className="flex flex-col items-center gap-1.5">

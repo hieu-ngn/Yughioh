@@ -1,6 +1,5 @@
 // ============================================================================
-// HỘP THOẠI XEM MỘ BÀI - GRAVEYARD MODAL (src/ui/GraveModal.tsx)
-// Cho phép người chơi bấm vào Mộ Bài của mình hoặc của đối thủ để xem những lá đã chết
+// HỘP THOẠI XEM MỘ BÀI PIXEL H5 - GRAVEYARD MODAL (src/ui/GraveModal.tsx)
 // ============================================================================
 
 import React from 'react'
@@ -26,20 +25,20 @@ export const GraveModal: React.FC<GraveModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
     >
       <div
         onClick={e => e.stopPropagation()}
-        className="max-w-3xl w-full rounded-3xl border-2 border-purple-500/60 bg-slate-900 p-6 shadow-2xl space-y-4 relative max-h-[85vh] flex flex-col"
+        className="max-w-3xl w-full pixel-box bg-amber-50 p-6 space-y-4 relative max-h-[85vh] flex flex-col"
       >
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-          <h3 className="font-cinzel text-lg font-black text-purple-300 flex items-center gap-2">
-            <Skull className="w-5 h-5 text-purple-400" />
+        <div className="flex items-center justify-between pb-3 border-b-2 border-slate-900">
+          <h3 className="text-lg font-black text-slate-950 flex items-center gap-2">
+            <Skull className="w-5 h-5 text-purple-700" />
             <span>{title} ({cards.length} lá bài)</span>
           </h3>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white flex items-center justify-center transition"
+            className="w-8 h-8 rounded bg-rose-500 hover:bg-rose-400 border-2 border-slate-900 text-white flex items-center justify-center transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -47,7 +46,7 @@ export const GraveModal: React.FC<GraveModalProps> = ({
 
         <div className="flex-1 overflow-y-auto py-2">
           {cards.length === 0 ? (
-            <div className="text-center py-12 text-slate-500 text-sm">
+            <div className="text-center py-12 text-slate-600 font-bold text-sm">
               Chưa có lá bài nào trong Mộ bài này.
             </div>
           ) : (

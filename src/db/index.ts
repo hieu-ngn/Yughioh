@@ -13,6 +13,7 @@ export { SPELL_CARDS } from './spells'
 export { TRAP_CARDS } from './traps'
 export { BOOSTER_PACKS, STARTER_DECK_IDS, INITIAL_COLLECTION } from './packs'
 export { AI_OPPONENTS } from './bots'
+export { STORY_STAGES } from './story'
 
 // Danh sách tất cả 39 thẻ bài trong game
 export const ALL_CARDS: YugiohCard[] = [

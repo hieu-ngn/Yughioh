@@ -1,6 +1,6 @@
 // ============================================================================
-// NHẬT KÝ TRẬN ĐẤU & MẸO CHIẾN THUẬT (src/pages/duel/DuelLog.tsx)
-// Cột bên phải hiển thị chi tiết từng hành động trong trận đấu theo thời gian thực
+// NHẬT KÝ TRẬN ĐẤU & MẸO CHIẾN THUẬT PIXEL H5 (src/pages/duel/DuelLog.tsx)
+// Tông màu sáng rõ, chữ sắc nét dễ đọc theo chuẩn RPG cổ điển
 // ============================================================================
 
 import React from 'react'
@@ -15,32 +15,34 @@ interface DuelLogProps {
 
 export const DuelLog: React.FC<DuelLogProps> = ({ logs, turnNumber, opponentName }) => {
   return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3 sticky top-20">
-      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-        <h3 className="font-cinzel text-sm font-black text-amber-300 flex items-center gap-1.5">
-          <ScrollText className="w-4 h-4 text-amber-400" />
+    <div className="pixel-box bg-amber-50 p-4 space-y-3 sticky top-20">
+      <div className="flex items-center justify-between pb-2 border-b-2 border-slate-900">
+        <h3 className="text-sm font-black text-slate-950 flex items-center gap-1.5">
+          <ScrollText className="w-4 h-4 text-rose-600" />
           Nhật Ký Trận Đấu (Duel Log)
         </h3>
-        <span className="text-[10px] text-slate-400">Lượt {turnNumber}</span>
+        <span className="text-[10px] font-black px-2 py-0.5 rounded bg-slate-900 text-yellow-300">
+          Lượt {turnNumber}
+        </span>
       </div>
 
-      <div className="h-[460px] overflow-y-auto space-y-2 pr-1 text-xs">
+      <div className="h-[440px] overflow-y-auto space-y-2 pr-1 text-xs">
         {logs.map(entry => {
           const badgeColor =
             entry.actor === 'PLAYER'
-              ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
+              ? 'border-emerald-800 bg-emerald-100 text-slate-950'
               : entry.actor === 'AI'
-              ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
-              : 'border-amber-500/40 bg-amber-950/40 text-amber-200'
+              ? 'border-rose-800 bg-rose-100 text-slate-950'
+              : 'border-amber-800 bg-yellow-200 text-slate-950'
 
           return (
             <div
               key={entry.id}
-              className={`p-2.5 rounded-xl border ${badgeColor} leading-relaxed text-[11px]`}
+              className={`p-2.5 rounded border-2 ${badgeColor} leading-relaxed text-[11px] font-semibold shadow-sm`}
             >
-              <div className="flex items-center justify-between text-[9px] opacity-75 mb-0.5 font-bold">
+              <div className="flex items-center justify-between text-[9px] font-black uppercase mb-0.5">
                 <span>
-                  {entry.actor === 'PLAYER' ? 'BẠN' : entry.actor === 'AI' ? opponentName : 'HỆ THỐNG'}
+                  {entry.actor === 'PLAYER' ? '🟢 BẠN' : entry.actor === 'AI' ? `🔴 ${opponentName}` : '⭐ HỆ THỐNG'}
                 </span>
                 <span>Turn {entry.turn}</span>
               </div>
@@ -50,9 +52,9 @@ export const DuelLog: React.FC<DuelLogProps> = ({ logs, turnNumber, opponentName
         })}
       </div>
 
-      <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-        <div className="font-bold text-amber-300 flex items-center gap-1">
-          <Sparkles className="w-3.5 h-3.5" /> Mẹo Chiến Thuật:
+      <div className="p-3 rounded bg-sky-100 border-2 border-slate-900 text-[11px] text-slate-900 font-semibold space-y-1">
+        <div className="font-black text-rose-700 flex items-center gap-1">
+          <Sparkles className="w-3.5 h-3.5" /> Mẹo Yu-Gi-Oh! H5:
         </div>
         <p>• Quái thú Lv.1-4 triệu hồi ngay. Lv.5-6 tự động hiến tế 1 quái thú yếu nhất trên sân, Lv.7+ hiến tế 2.</p>
         <p>• Bài Bẫy (Mirror Force, Magic Cylinder, Sakuretsu) khi úp xuống sân sẽ tự động kích hoạt khi đối thủ tấn công!</p>
