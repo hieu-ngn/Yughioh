@@ -1,8 +1,13 @@
+// ============================================================================
+// GIAO DIỆN 1 LÁ BÀI 3D HOLOGRAPHIC (src/ui/Card.tsx)
+// Dùng chung ở cả Sân Đấu, Mở Gói Bài và Quản Lý Bộ Bài
+// ============================================================================
+
 import React, { useState } from 'react'
 import { YugiohCard, CardRarity } from '../types/game'
 import { Star, Shield, Sword, Sparkles, Flame, Zap } from 'lucide-react'
 
-interface CardViewProps {
+interface CardProps {
   card: YugiohCard
   size?: 'xs' | 'sm' | 'md' | 'lg'
   count?: number
@@ -51,7 +56,7 @@ export const RARITY_CONFIG: Record<CardRarity, { label: string; badgeClass: stri
   }
 }
 
-export const CardView: React.FC<CardViewProps> = ({
+export const Card: React.FC<CardProps> = ({
   card,
   size = 'md',
   count,
@@ -69,7 +74,6 @@ export const CardView: React.FC<CardViewProps> = ({
   const [imgError, setImgError] = useState(false)
   const rarityInfo = RARITY_CONFIG[card.rarity]
 
-  // Frame styling based on card category & divine
   const getFrameBackground = () => {
     if (card.attribute === 'DIVINE') {
       return 'bg-gradient-to-b from-amber-600/95 via-yellow-800/95 to-slate-950'
@@ -99,7 +103,6 @@ export const CardView: React.FC<CardViewProps> = ({
         onClick={!disabled ? onClick : undefined}
         className={`${sizeDimensions} ${defenseMode ? 'rotate-90 scale-90' : ''} relative rounded-xl border-2 border-amber-700/80 bg-gradient-to-br from-[#3b1d11] via-[#1f0f09] to-[#0d0604] shadow-lg flex items-center justify-center cursor-pointer transition-all duration-200 hover:border-amber-400 select-none overflow-hidden`}
       >
-        {/* Classic Yu-Gi-Oh Vortex Back Pattern */}
         <div className="w-[82%] h-[86%] rounded-lg border border-amber-600/40 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-amber-700/40 via-red-950/80 to-black flex items-center justify-center">
           <div className="w-12 h-16 rounded-full border-2 border-amber-500/40 bg-black/70 rotate-12 flex items-center justify-center shadow-inner">
             <Sparkles className="w-5 h-5 text-amber-500/60" />
@@ -124,22 +127,21 @@ export const CardView: React.FC<CardViewProps> = ({
         selected ? 'ring-2 ring-amber-400 -translate-y-2 shadow-xl shadow-amber-500/40' : ''
       } ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer card-3d-hover'} relative rounded-xl border-2 p-1.5 flex flex-col justify-between select-none overflow-hidden transition-all`}
     >
-      {/* Holographic Foil Overlay for SR / UR / SCR */}
       {rarityInfo.hasHolo && (
         <div className="pointer-events-none absolute inset-0 holo-glare z-10 opacity-75" />
       )}
 
-      {/* Top Bar: Name & Attribute/Category Badge */}
+      {/* Tên lá bài & Hệ */}
       <div className="relative z-20 flex items-center justify-between gap-1 bg-black/45 px-1.5 py-1 rounded border border-white/15">
         <div className="truncate font-bold tracking-tight text-amber-100 leading-tight" title={`${card.vietnameseName} (${card.name})`}>
-          {size === 'xs' ? card.vietnameseName : card.vietnameseName}
+          {card.vietnameseName}
         </div>
         <span className="shrink-0 text-[9px] font-black px-1 py-0.2 rounded bg-white/10 text-amber-300">
           {card.category === 'MONSTER' ? card.attribute?.slice(0, 3) : card.category}
         </span>
       </div>
 
-      {/* Level Stars OR Spell/Trap Subtype */}
+      {/* Số sao Cấp độ (Level) hoặc Loại Phép/Bẫy */}
       <div className="relative z-20 flex items-center justify-between px-1 my-0.5">
         {card.category === 'MONSTER' && card.level ? (
           <div className="flex items-center gap-0.5 overflow-hidden">
@@ -162,7 +164,7 @@ export const CardView: React.FC<CardViewProps> = ({
         </span>
       </div>
 
-      {/* Artwork Frame */}
+      {/* Khung hình ảnh */}
       <div className="relative z-20 flex-1 mx-0.5 my-0.5 rounded border border-amber-200/30 overflow-hidden bg-slate-950 flex items-center justify-center">
         {!imgError ? (
           <img
@@ -179,14 +181,12 @@ export const CardView: React.FC<CardViewProps> = ({
           </div>
         )}
 
-        {/* Effect Indicator Pill */}
         {card.effectType !== 'NONE' && size !== 'xs' && (
           <span className="absolute bottom-1 right-1 bg-black/75 backdrop-blur-sm text-amber-300 border border-amber-400/40 text-[8px] font-semibold px-1.5 py-0.5 rounded">
             ✨ Hiệu ứng
           </span>
         )}
 
-        {/* Inventory or In-Deck Counter Overlay */}
         {count !== undefined && (
           <span className="absolute top-1 left-1 bg-slate-950/90 border border-amber-400/50 text-amber-300 text-[10px] font-black px-1.5 py-0.5 rounded shadow">
             x{count}
@@ -199,14 +199,14 @@ export const CardView: React.FC<CardViewProps> = ({
         )}
       </div>
 
-      {/* Description Box (Hidden in xs size) */}
+      {/* Mô tả ngắn */}
       {showDescription && size !== 'xs' && (
         <div className="relative z-20 bg-black/60 border border-white/15 rounded p-1 my-0.5 text-[9px] text-slate-200 leading-snug line-clamp-2 min-h-[28px]">
           {card.description}
         </div>
       )}
 
-      {/* Footer: Monster ATK / DEF or Spell / Trap Label */}
+      {/* Chỉ số ATK / DEF ở chân thẻ bài */}
       <div className="relative z-20 bg-black/75 border border-white/15 rounded px-1.5 py-0.5 flex items-center justify-between text-[10px] font-bold">
         {card.category === 'MONSTER' ? (
           <>

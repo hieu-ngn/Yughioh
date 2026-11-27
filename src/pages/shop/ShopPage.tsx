@@ -1,11 +1,17 @@
+// ============================================================================
+// MÀN HÌNH MỞ GÓI BÀI - SHOP / GACHA (src/pages/shop/ShopPage.tsx)
+// Quản lý việc chọn gói Booster Pack, hiệu ứng xé gói và tỷ lệ ra bài hiếm
+// ============================================================================
+
 import React, { useState } from 'react'
 import confetti from 'canvas-confetti'
-import { BOOSTER_PACKS, ALL_CARDS, CARD_MAP } from '../data/cards'
-import { BoosterPack, YugiohCard, CardRarity } from '../types/game'
-import { CardView, RARITY_CONFIG } from './CardView'
+import { BOOSTER_PACKS, ALL_CARDS, CARD_MAP } from '../../db'
+import { GAME_CFG } from '../../cfg/gameCfg'
+import { BoosterPack, YugiohCard, CardRarity } from '../../types/game'
+import { Card, RARITY_CONFIG } from '../../ui/Card'
 import { PackageOpen, Sparkles, Gem, RotateCcw, Eye, CheckCircle2, HelpCircle } from 'lucide-react'
 
-interface PackOpenerProps {
+interface ShopPageProps {
   gems: number
   collection: Record<string, number>
   onOpenPack: (cost: number, cards: YugiohCard[]) => void
@@ -13,7 +19,7 @@ interface PackOpenerProps {
   onInspectCard: (card: YugiohCard) => void
 }
 
-export const PackOpener: React.FC<PackOpenerProps> = ({
+export const ShopPage: React.FC<ShopPageProps> = ({
   gems,
   collection,
   onOpenPack,
@@ -25,7 +31,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
   const [revealedIndices, setRevealedIndices] = useState<number[]>([])
   const [isOpeningAnim, setIsOpeningAnim] = useState(false)
 
-  // Weighted random generator for a single card from a pack
+  // Quay ngẫu nhiên 1 lá bài từ gói đã chọn theo tỷ lệ độ hiếm
   const rollCardFromPack = (packId: BoosterPack['id'], guaranteedRareOrHigher: boolean): YugiohCard => {
     const packPool = ALL_CARDS.filter(c => c.packId === packId)
     const roll = Math.random() * 100
@@ -59,13 +65,9 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
     setRevealedIndices([])
 
     setTimeout(() => {
-      const drawn: YugiohCard[] = [
-        rollCardFromPack(pack.id, false),
-        rollCardFromPack(pack.id, false),
-        rollCardFromPack(pack.id, false),
-        rollCardFromPack(pack.id, false),
-        rollCardFromPack(pack.id, true) // 5th card guaranteed Rare or higher!
-      ]
+      const drawn: YugiohCard[] = Array.from({ length: GAME_CFG.CARDS_PER_PACK }).map((_, idx) =>
+        rollCardFromPack(pack.id, idx === GAME_CFG.CARDS_PER_PACK - 1)
+      )
 
       setOpenedCards(drawn)
       onOpenPack(pack.price, drawn)
@@ -105,7 +107,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
 
   return (
     <div className="space-y-8">
-      {/* Top Banner: Pack Selection & Gems */}
+      {/* Danh sách 3 Gói Bài Booster Packs */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {BOOSTER_PACKS.map(pack => {
           const isSelected = selectedPack.id === pack.id
@@ -113,9 +115,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
           return (
             <div
               key={pack.id}
-              onClick={() => {
-                setSelectedPack(pack)
-              }}
+              onClick={() => setSelectedPack(pack)}
               className={`relative rounded-2xl border-2 p-5 cursor-pointer transition-all overflow-hidden ${
                 isSelected
                   ? 'border-amber-400 bg-slate-900/95 shadow-2xl shadow-amber-500/20 -translate-y-1'
@@ -148,7 +148,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
               <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-amber-400 font-bold text-sm">
                   <Gem className="w-4 h-4 fill-amber-400/30" />
-                  <span>{pack.price} Gems / 5 Lá</span>
+                  <span>{pack.price} Gems / {GAME_CFG.CARDS_PER_PACK} Lá</span>
                 </div>
 
                 <button
@@ -173,7 +173,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
         })}
       </div>
 
-      {/* Active Pack Opening Stage */}
+      {/* Sân Khấu Bóc Gói Bài */}
       <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-b from-slate-900/90 via-slate-950 to-slate-900/90 p-6 md:p-8 shadow-2xl relative overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-800">
           <div>
@@ -182,7 +182,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
               Đài Triệu Hồi Gói Bài: {selectedPack.name}
             </h2>
             <p className="text-xs text-slate-400 mt-1">
-              Mỗi gói bài gồm 5 lá • Lá thứ 5 cam kết 100% từ <span className="text-sky-300 font-semibold">Rare (R)</span> tới <span className="text-amber-300 font-semibold">Secret Rare (SCR)</span>!
+              Mỗi gói bài gồm {GAME_CFG.CARDS_PER_PACK} lá • Lá cuối cam kết 100% từ <span className="text-sky-300 font-semibold">Rare (R)</span> tới <span className="text-amber-300 font-semibold">Secret Rare (SCR)</span>!
             </p>
           </div>
 
@@ -193,7 +193,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
                 className="px-3.5 py-2 rounded-xl border border-emerald-500/50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition"
               >
                 <Gem className="w-4 h-4" />
-                <span>+500 Gems Trợ Cấp Pharaoh</span>
+                <span>+{GAME_CFG.FREE_GEM_GIFT} Gems Trợ Cấp Pharaoh</span>
               </button>
             )}
 
@@ -218,7 +218,6 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
           </div>
         </div>
 
-        {/* Pack Cards Reveal Area */}
         <div className="min-h-[320px] flex flex-col items-center justify-center py-8">
           {isOpeningAnim && (
             <div className="flex flex-col items-center gap-4 animate-pulse">
@@ -248,7 +247,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Nhấn vào gói bài phía trên để bóc 5 thẻ bài ngẫu nhiên và bổ sung vào Kho Bài của bạn!
+                Nhấn vào gói bài phía trên để bóc {GAME_CFG.CARDS_PER_PACK} thẻ bài ngẫu nhiên và bổ sung vào Kho Bài của bạn!
               </p>
             </div>
           )}
@@ -263,7 +262,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
                     <div key={`${card.id}-${idx}`} className="flex flex-col items-center gap-2">
                       {!isRevealed ? (
                         <div className="relative group" onClick={() => revealCard(idx)}>
-                          <CardView
+                          <Card
                             card={card}
                             size="md"
                             faceDown={true}
@@ -275,7 +274,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
                         </div>
                       ) : (
                         <div className="flex flex-col items-center gap-2 animate-fadeIn">
-                          <CardView
+                          <Card
                             card={card}
                             size="md"
                             onClick={() => onInspectCard(card)}
@@ -299,7 +298,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
         </div>
       </div>
 
-      {/* Card Pool Preview in Selected Pack */}
+      {/* Danh sách các lá bài nằm trong gói bài đang chọn */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900/50 p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-cinzel text-lg font-bold text-slate-200 flex items-center gap-2">
@@ -311,7 +310,7 @@ export const PackOpener: React.FC<PackOpenerProps> = ({
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 justify-items-center">
           {packPoolCards.map(card => (
-            <CardView
+            <Card
               key={card.id}
               card={card}
               size="sm"

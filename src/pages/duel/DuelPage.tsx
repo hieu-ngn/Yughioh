@@ -1,6 +1,12 @@
+// ============================================================================
+// TRANG ĐIỀU KHIỂN ĐẤU TRƯỜNG CHÍNH (src/pages/duel/DuelPage.tsx)
+// Kết nối BotSelect (Chọn Boss), DuelBoard (Bàn Đấu), DuelLog (Nhật Ký) & AI
+// ============================================================================
+
 import React, { useState, useEffect, useRef } from 'react'
 import confetti from 'canvas-confetti'
-import { AI_OPPONENTS, CARD_MAP, STARTER_DECK_IDS } from '../data/cards'
+import { AI_OPPONENTS, CARD_MAP, STARTER_DECK_IDS } from '../../db'
+import { GAME_CFG } from '../../cfg/gameCfg'
 import {
   YugiohCard,
   FieldMonster,
@@ -8,43 +14,25 @@ import {
   DuelPhase,
   OpponentAIProfile,
   DuelLogEntry
-} from '../types/game'
-import { CardView } from './CardView'
+} from '../../types/game'
+import { BotSelect } from './BotSelect'
+import { DuelBoard } from './DuelBoard'
+import { DuelLog } from './DuelLog'
 import {
-  Swords,
-  Shield,
-  Zap,
-  Flame,
-  Play,
-  RotateCcw,
-  Skull,
-  Trophy,
-  Sparkles,
-  ScrollText,
-  ArrowRight,
-  Gem,
-  Eye
-} from 'lucide-react'
+  shuffleCards,
+  nextInstanceId,
+  getRequiredTributes,
+  isAttackResponseTrap
+} from './duelLogic'
+import { Trophy, Skull, Gem, RotateCcw } from 'lucide-react'
 
-interface DuelArenaProps {
+interface DuelPageProps {
   playerDeckIds: string[]
   onWinDuel: (rewardGems: number, opponentName: string) => void
   onInspectCard: (card: YugiohCard) => void
 }
 
-const shuffleCards = (cards: YugiohCard[]): YugiohCard[] => {
-  const arr = [...cards]
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[arr[i], arr[j]] = [arr[j], arr[i]]
-  }
-  return arr
-}
-
-let uidCounter = 1
-const nextInstanceId = (prefix: string) => `${prefix}-${Date.now()}-${uidCounter++}`
-
-export const DuelArena: React.FC<DuelArenaProps> = ({
+export const DuelPage: React.FC<DuelPageProps> = ({
   playerDeckIds,
   onWinDuel,
   onInspectCard
@@ -52,9 +40,9 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
   const [selectedOpponent, setSelectedOpponent] = useState<OpponentAIProfile>(AI_OPPONENTS[0])
   const [duelStarted, setDuelStarted] = useState(false)
 
-  // Life points & turn state
-  const [playerLP, setPlayerLP] = useState(4000)
-  const [aiLP, setAiLP] = useState(4000)
+  // Trạng thái máu (LP) & lượt đấu
+  const [playerLP, setPlayerLP] = useState(GAME_CFG.START_LP)
+  const [aiLP, setAiLP] = useState(GAME_CFG.START_LP)
   const [turnNumber, setTurnNumber] = useState(1)
   const [turnOwner, setTurnOwner] = useState<'PLAYER' | 'AI'>('PLAYER')
   const [phase, setPhase] = useState<DuelPhase>('MAIN1')
@@ -62,21 +50,21 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
   const [winner, setWinner] = useState<'PLAYER' | 'AI' | null>(null)
   const [winReason, setWinReason] = useState('')
 
-  // Player zones
+  // Sân & Bài của Người Chơi
   const [playerDeck, setPlayerDeck] = useState<YugiohCard[]>([])
   const [playerHand, setPlayerHand] = useState<YugiohCard[]>([])
   const [playerMonsters, setPlayerMonsters] = useState<(FieldMonster | null)[]>([null, null, null])
   const [playerBackrow, setPlayerBackrow] = useState<(FieldSpellTrap | null)[]>([null, null, null])
   const [playerGY, setPlayerGY] = useState<YugiohCard[]>([])
 
-  // AI zones
+  // Sân & Bài của Đối Thủ AI
   const [aiDeck, setAiDeck] = useState<YugiohCard[]>([])
   const [aiHand, setAiHand] = useState<YugiohCard[]>([])
   const [aiMonsters, setAiMonsters] = useState<(FieldMonster | null)[]>([null, null, null])
   const [aiBackrow, setAiBackrow] = useState<(FieldSpellTrap | null)[]>([null, null, null])
   const [aiGY, setAiGY] = useState<YugiohCard[]>([])
 
-  // Selection states for Player Interaction
+  // Trạng thái tương tác
   const [selectedHandIndex, setSelectedHandIndex] = useState<number | null>(null)
   const [selectedAttackerSlot, setSelectedAttackerSlot] = useState<number | null>(null)
   const [bannerAlert, setBannerAlert] = useState<string | null>(null)
@@ -104,20 +92,20 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }, 2200)
   }
 
-  // Start a new duel against the chosen opponent
+  // Khởi tạo trận đấu mới
   const startNewDuel = (opp: OpponentAIProfile = selectedOpponent) => {
-    const validIds = playerDeckIds.length >= 15 ? playerDeckIds : STARTER_DECK_IDS
+    const validIds = playerDeckIds.length >= GAME_CFG.DECK_MIN_CARDS ? playerDeckIds : STARTER_DECK_IDS
     const pCards = shuffleCards(validIds.map(id => CARD_MAP[id]).filter(Boolean))
     const aCards = shuffleCards(opp.deckCardIds.map(id => CARD_MAP[id]).filter(Boolean))
 
-    const pInitHand = pCards.slice(0, 4)
-    const pRemainDeck = pCards.slice(4)
+    const pInitHand = pCards.slice(0, GAME_CFG.START_HAND_SIZE)
+    const pRemainDeck = pCards.slice(GAME_CFG.START_HAND_SIZE)
 
-    const aInitHand = aCards.slice(0, 4)
-    const aRemainDeck = aCards.slice(4)
+    const aInitHand = aCards.slice(0, GAME_CFG.START_HAND_SIZE)
+    const aRemainDeck = aCards.slice(GAME_CFG.START_HAND_SIZE)
 
-    setPlayerLP(4000)
-    setAiLP(4000)
+    setPlayerLP(GAME_CFG.START_LP)
+    setAiLP(GAME_CFG.START_LP)
     setTurnNumber(1)
     setTurnOwner('PLAYER')
     setPhase('MAIN1')
@@ -154,7 +142,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     triggerBanner(`LƯỢT 1 - ĐẾN LƯỢT BẠN!`)
   }
 
-  // Check LP Victory Conditions
+  // Kiểm tra điều kiện Thắng / Thua khi LP về 0
   useEffect(() => {
     if (!duelStarted || winner) return
     if (aiLP <= 0) {
@@ -172,7 +160,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }
   }, [playerLP, aiLP, duelStarted, winner])
 
-  // Helper to apply On-Summon Monster Effects
+  // Kích hoạt Hiệu ứng Quái thú khi vừa Triệu hồi
   const applyMonsterSummonEffect = (
     card: YugiohCard,
     isPlayer: boolean,
@@ -205,11 +193,8 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         triggerBanner(`⚡ ${card.vietnameseName} tiêu diệt ${destroyed.card.vietnameseName}!`)
       }
     } else if (card.effectType === 'BURN_500_ON_SUMMON' || card.id === 'winged-dragon-of-ra') {
-      if (isPlayer) {
-        setAiLP(prev => Math.max(0, prev - 500))
-      } else {
-        setPlayerLP(prev => Math.max(0, prev - 500))
-      }
+      if (isPlayer) setAiLP(prev => Math.max(0, prev - 500))
+      else setPlayerLP(prev => Math.max(0, prev - 500))
       addLog(
         isPlayer ? 'PLAYER' : 'AI',
         `🔥 Hiệu ứng của [${card.vietnameseName}] thiêu đốt 500 LP đối phương!`,
@@ -247,7 +232,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }
   }
 
-  // ==================== PLAYER SUMMON / SET / ACTIVATE FROM HAND ====================
+  // Người chơi Triệu hồi Quái thú từ tay
   const handleSummonMonsterFromHand = (handIdx: number, position: 'ATK' | 'DEF') => {
     if (turnOwner !== 'PLAYER' || phase !== 'MAIN1' || winner) return
     const card = playerHand[handIdx]
@@ -259,7 +244,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }
 
     const level = card.level || 4
-    const requiredTributes = level >= 7 ? 2 : level >= 5 ? 1 : 0
+    const requiredTributes = getRequiredTributes(level)
     const currentMons = [...playerMonsters]
     const activeMonIndices = currentMons
       .map((m, idx) => (m ? idx : -1))
@@ -271,7 +256,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }
 
     const nextGY = [...playerGY]
-    // Auto-tribute weakest monsters if required
     if (requiredTributes > 0) {
       const sortedByWeakest = [...activeMonIndices].sort(
         (a, b) => (currentMons[a]?.currentAtk || 0) - (currentMons[b]?.currentAtk || 0)
@@ -292,7 +276,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       return
     }
 
-    const newFieldMonster: FieldMonster = {
+    currentMons[emptySlot] = {
       instanceId: nextInstanceId('pmon'),
       card,
       position,
@@ -304,7 +288,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       positionChangedThisTurn: false
     }
 
-    currentMons[emptySlot] = newFieldMonster
     const nextAiMons = [...aiMonsters]
     const nextAiGY = [...aiGY]
 
@@ -328,7 +311,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     )
   }
 
-  // Execute Spell or Active Trap effect
+  // Kích hoạt bài Phép hoặc Bẫy chủ động
   const executeSpellOrTrapCard = (card: YugiohCard, isPlayer: boolean): boolean => {
     const actor = isPlayer ? 'PLAYER' : 'AI'
     const actorLabel = isPlayer ? 'Bạn' : selectedOpponent.name
@@ -417,7 +400,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         combinedMonsters.sort((a, b) => (b.atk || 0) - (a.atk || 0))
         const targetCard = combinedMonsters[0]
 
-        // Remove from whichever GY it came from
         const pIdx = pGY.findIndex(c => c.id === targetCard.id)
         if (pIdx !== -1) pGY.splice(pIdx, 1)
         else {
@@ -581,7 +563,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     }
   }
 
-  // Toggle Monster ATK / DEF position during Main Phase 1
   const handleToggleMonsterPosition = (slotIdx: number) => {
     if (turnOwner !== 'PLAYER' || phase !== 'MAIN1' || winner) return
     const mon = playerMonsters[slotIdx]
@@ -601,7 +582,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     addLog('PLAYER', `🔄 Chuyển [${mon.card.vietnameseName}] sang thế ${nextPos === 'ATK' ? 'Tấn Công' : 'Phòng Thủ'}.`, 'info')
   }
 
-  // ==================== BATTLE RESOLUTION (WITH TRAP COUNTER TRIGGERS) ====================
+  // Xử lý giao tranh & tự động kích hoạt Bẫy phản đòn
   const resolveAttack = (
     attackerIsPlayer: boolean,
     attackerSlot: number,
@@ -626,18 +607,8 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
 
     const attackerImmuneToTrap = attacker.card.effectType === 'CANNOT_BE_DESTROYED_BY_TRAP'
 
-    // 1. Check Defender Trap Cards!
-    const trapSlotIdx = defBack.findIndex(
-      b =>
-        b !== null &&
-        b.card.category === 'TRAP' &&
-        [
-          'TRAP_DESTROY_ALL_ATTACKERS',
-          'TRAP_REFLECT_ATTACK_DAMAGE',
-          'TRAP_DESTROY_ATTACKER',
-          'TRAP_NEGATE_AND_HEAL_1000'
-        ].includes(b.card.effectType)
-    )
+    // 1. Kiểm tra Bẫy phản đòn của bên phòng thủ
+    const trapSlotIdx = defBack.findIndex(b => b !== null && isAttackResponseTrap(b.card))
 
     if (trapSlotIdx !== -1 && defBack[trapSlotIdx]) {
       const trapCard = defBack[trapSlotIdx]!.card
@@ -677,11 +648,8 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         }
       } else if (trapCard.effectType === 'TRAP_REFLECT_ATTACK_DAMAGE') {
         const reflectDmg = attacker.currentAtk
-        if (attackerIsPlayer) {
-          setPlayerLP(prev => Math.max(0, prev - reflectDmg))
-        } else {
-          setAiLP(prev => Math.max(0, prev - reflectDmg))
-        }
+        if (attackerIsPlayer) setPlayerLP(prev => Math.max(0, prev - reflectDmg))
+        else setAiLP(prev => Math.max(0, prev - reflectDmg))
         addLog(
           defenderActor,
           `🪤 BẪY KÍCH HOẠT! [${trapCard.vietnameseName}] chặn đòn đánh và phản ngược ${reflectDmg} sát thương!`,
@@ -739,15 +707,12 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       }
     }
 
-    // 2. Normal Combat Resolution
+    // 2. Tính toán sát thương chiến đấu thông thường
     const actor = attackerIsPlayer ? 'PLAYER' : 'AI'
     if (targetSlot === 'DIRECT') {
       const dmg = attacker.currentAtk
-      if (attackerIsPlayer) {
-        setAiLP(prev => Math.max(0, prev - dmg))
-      } else {
-        setPlayerLP(prev => Math.max(0, prev - dmg))
-      }
+      if (attackerIsPlayer) setAiLP(prev => Math.max(0, prev - dmg))
+      else setPlayerLP(prev => Math.max(0, prev - dmg))
       addLog(
         actor,
         `⚔️ [${attacker.card.vietnameseName}] tấn công trực diện gây ${dmg} sát thương!`,
@@ -793,7 +758,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
           )
         }
       } else {
-        // Target is in DEF position
         if (attacker.currentAtk > target.currentDef) {
           defGY.push(target.card)
           defList[targetSlot] = null
@@ -842,7 +806,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     setSelectedAttackerSlot(null)
   }
 
-  // ==================== TURN & PHASE TRANSITIONS ====================
   const enterBattlePhase = () => {
     if (turnOwner !== 'PLAYER' || winner) return
     if (turnNumber === 1) {
@@ -867,7 +830,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     triggerBanner(`LƯỢT ${nextTurn} - LƯỢT CỦA ${selectedOpponent.name.toUpperCase()}`)
   }
 
-  // ==================== AI AUTOMATED TURN CONTROLLER ====================
+  // Trí tuệ nhân tạo (AI) tự động đánh trong lượt của Boss
   useEffect(() => {
     if (!duelStarted || winner || turnOwner !== 'AI' || aiRunningRef.current) return
     aiRunningRef.current = true
@@ -876,7 +839,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       const wait = (ms: number) => new Promise(res => setTimeout(res, ms))
       await wait(900)
 
-      // 1. AI DRAW PHASE
       let currentAiHand = [...aiHand]
       let currentAiDeck = [...aiDeck]
       if (currentAiDeck.length > 0) {
@@ -891,7 +853,6 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       setPhase('MAIN1')
       await wait(950)
 
-      // Reset AI monsters turn flags
       let currentAiMons = aiMonsters.map(m =>
         m ? { ...m, hasAttackedThisTurn: false, justSummonedThisTurn: false, positionChangedThisTurn: false } : null
       )
@@ -901,13 +862,12 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       let currentAiGY = [...aiGY]
       let currentPlayerGY = [...playerGY]
 
-      // 2. AI SPELL & TRAP USAGE
+      // AI dùng bài Phép & úp bài Bẫy
       for (let i = currentAiHand.length - 1; i >= 0; i--) {
         const card = currentAiHand[i]
         if (!card) continue
 
         if (card.category === 'SPELL') {
-          // Check if spell makes sense to cast right now
           const playerHasMonsters = currentPlayerMons.some(m => m !== null)
           const playerHasBackrow = currentPlayerBack.some(b => b !== null)
           const aiHasMonsters = currentAiMons.some(m => m !== null)
@@ -1037,14 +997,13 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         }
       }
 
-      // 3. AI SUMMON MONSTER (Pick highest ATK summonable monster)
+      // AI Triệu hồi Quái thú
       const activeAiIndices = currentAiMons.map((m, idx) => (m ? idx : -1)).filter(idx => idx !== -1)
       const summonCandidates = currentAiHand
         .map((c, idx) => ({ card: c, idx }))
         .filter(({ card }) => {
           if (card.category !== 'MONSTER') return false
-          const lv = card.level || 4
-          const req = lv >= 7 ? 2 : lv >= 5 ? 1 : 0
+          const req = getRequiredTributes(card.level || 4)
           if (activeAiIndices.length < req) return false
           if (req === 0 && activeAiIndices.length >= 3) return false
           return true
@@ -1053,8 +1012,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
 
       if (summonCandidates.length > 0) {
         const chosen = summonCandidates[0]
-        const lv = chosen.card.level || 4
-        const req = lv >= 7 ? 2 : lv >= 5 ? 1 : 0
+        const req = getRequiredTributes(chosen.card.level || 4)
 
         let allowTribute = true
         if (req > 0) {
@@ -1128,7 +1086,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         }
       }
 
-      // Check equip spells in AI hand after summoning
+      // AI dùng bài Phép Trang Bị sau khi triệu hồi
       for (let i = currentAiHand.length - 1; i >= 0; i--) {
         const card = currentAiHand[i]
         if (
@@ -1155,7 +1113,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         }
       }
 
-      // 4. AI BATTLE PHASE
+      // AI Battle Phase
       setPhase('BATTLE')
       await wait(750)
 
@@ -1163,25 +1121,12 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         const attacker = currentAiMons[slotIdx]
         if (!attacker || attacker.position !== 'ATK') continue
 
-        // Check if player has any monsters
         const pActiveSlots = currentPlayerMons
           .map((m, idx) => (m ? { mon: m, idx } : null))
           .filter((x): x is { mon: FieldMonster; idx: number } => x !== null)
 
         if (pActiveSlots.length === 0) {
-          // Direct Attack!
-          // Check Player Trap Card
-          const pTrapIdx = currentPlayerBack.findIndex(
-            b =>
-              b !== null &&
-              b.card.category === 'TRAP' &&
-              [
-                'TRAP_DESTROY_ALL_ATTACKERS',
-                'TRAP_REFLECT_ATTACK_DAMAGE',
-                'TRAP_DESTROY_ATTACKER',
-                'TRAP_NEGATE_AND_HEAL_1000'
-              ].includes(b.card.effectType)
-          )
+          const pTrapIdx = currentPlayerBack.findIndex(b => b !== null && isAttackResponseTrap(b.card))
 
           if (pTrapIdx !== -1 && currentPlayerBack[pTrapIdx]) {
             const trap = currentPlayerBack[pTrapIdx]!.card
@@ -1226,27 +1171,14 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
           triggerBanner(`💥 ${attacker.card.vietnameseName} tấn công trực diện: -${dmg} LP!`)
           await wait(900)
         } else {
-          // Find a player monster that AI can beat
           const beatableTargets = pActiveSlots.filter(({ mon }) =>
             mon.position === 'ATK' ? attacker.currentAtk >= mon.currentAtk : attacker.currentAtk > mon.currentDef
           )
           if (beatableTargets.length > 0) {
-            // Attack the highest priority target
             const targetObj = beatableTargets[0]
             const target = targetObj.mon
 
-            // Check player trap first
-            const pTrapIdx = currentPlayerBack.findIndex(
-              b =>
-                b !== null &&
-                b.card.category === 'TRAP' &&
-                [
-                  'TRAP_DESTROY_ALL_ATTACKERS',
-                  'TRAP_REFLECT_ATTACK_DAMAGE',
-                  'TRAP_DESTROY_ATTACKER',
-                  'TRAP_NEGATE_AND_HEAL_1000'
-                ].includes(b.card.effectType)
-            )
+            const pTrapIdx = currentPlayerBack.findIndex(b => b !== null && isAttackResponseTrap(b.card))
 
             if (pTrapIdx !== -1 && currentPlayerBack[pTrapIdx]) {
               const trap = currentPlayerBack[pTrapIdx]!.card
@@ -1319,7 +1251,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         }
       }
 
-      // 5. END AI TURN -> HAND OVER TO PLAYER
+      // Kết thúc lượt AI -> Chuyển sang lượt Người chơi
       setPhase('END')
       await wait(650)
 
@@ -1329,14 +1261,12 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
       setPhase('MAIN1')
       setHasNormalSummoned(false)
 
-      // Reset player monster turn flags
       setPlayerMonsters(prev =>
         prev.map(m =>
           m ? { ...m, hasAttackedThisTurn: false, justSummonedThisTurn: false, positionChangedThisTurn: false } : null
         )
       )
 
-      // Player draws 1 card
       setPlayerDeck(prevDeck => {
         if (prevDeck.length === 0) return prevDeck
         const [drawn, ...rest] = prevDeck
@@ -1352,106 +1282,20 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
     runAiSequence()
   }, [turnOwner, duelStarted, winner])
 
-  // ==================== PRE-DUEL LOBBY (OPPONENT SELECTION) ====================
+  // Nếu chưa bắt đầu trận đấu -> Hiện màn hình Chọn Đối Thủ (BotSelect)
   if (!duelStarted) {
     return (
-      <div className="space-y-8">
-        <div className="rounded-3xl border border-amber-500/30 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 p-6 md:p-8 shadow-2xl">
-          <div className="max-w-3xl space-y-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-              <Swords className="w-3.5 h-3.5" /> Speed Duel Arena • Battle City Rules
-            </span>
-            <h2 className="font-cinzel text-3xl font-black text-white">
-              Chọn Đối Thủ Huyền Thoại Để Khiêu Chiến
-            </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Mỗi bài thủ bắt đầu với <span className="text-amber-300 font-bold">4000 LP</span>, 3 ô Quái thú và 3 ô Phép/Bẫy.
-              Quái thú Cấp 5-6 cần hiến tế 1 quái thú, Cấp 7+ cần hiến tế 2 quái thú. Đánh bại đối thủ để nhận <span className="text-amber-300 font-bold">Gems</span> mở gói bài!
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mt-6">
-            {AI_OPPONENTS.map(opp => {
-              const isSelected = selectedOpponent.id === opp.id
-              const sigCard = CARD_MAP[opp.signatureCardId]
-              return (
-                <div
-                  key={opp.id}
-                  onClick={() => setSelectedOpponent(opp)}
-                  className={`rounded-2xl border-2 p-5 cursor-pointer transition-all flex flex-col justify-between ${
-                    isSelected
-                      ? 'border-amber-400 bg-slate-900 shadow-2xl shadow-amber-500/25 -translate-y-1'
-                      : 'border-slate-800 bg-slate-950/75 hover:border-slate-600'
-                  }`}
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-3xl">{opp.avatarEmoji}</span>
-                      <span className="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                        Độ khó: {opp.difficulty}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-cinzel text-lg font-black text-white leading-snug">{opp.name}</h3>
-                      <p className="text-xs font-semibold text-amber-400">{opp.title}</p>
-                    </div>
-
-                    <p className="text-xs italic text-slate-400 bg-black/40 p-2.5 rounded-xl border border-white/5">
-                      "{opp.quoteStart}"
-                    </p>
-
-                    {sigCard && (
-                      <div className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-950 border border-slate-800">
-                        <img
-                          src={sigCard.imageUrl}
-                          alt={sigCard.name}
-                          className="w-10 h-14 rounded object-cover border border-amber-400/50"
-                        />
-                        <div className="text-xs">
-                          <div className="text-[10px] text-slate-400">Át Chủ Bài:</div>
-                          <div className="font-bold text-amber-200">{sigCard.vietnameseName}</div>
-                          <div className="text-[10px] text-amber-400 font-semibold">
-                            ATK {sigCard.atk} / DEF {sigCard.def}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="mt-5 pt-3 border-t border-slate-800 flex items-center justify-between">
-                    <span className="text-xs font-bold text-emerald-400 flex items-center gap-1">
-                      <Gem className="w-3.5 h-3.5" /> +{opp.rewardGems} Gems
-                    </span>
-
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setSelectedOpponent(opp)
-                        startNewDuel(opp)
-                      }}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black text-xs flex items-center gap-1.5 hover:brightness-110 shadow-lg shadow-amber-500/20"
-                    >
-                      <Play className="w-3.5 h-3.5 fill-slate-950" />
-                      <span>DUEL NGAY!</span>
-                    </button>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-      </div>
+      <BotSelect
+        selectedOpponent={selectedOpponent}
+        onSelectOpponent={setSelectedOpponent}
+        onStartDuel={startNewDuel}
+      />
     )
   }
 
-  // ==================== ACTIVE DUEL FIELD UI ====================
-  const selectedHandCard = selectedHandIndex !== null ? playerHand[selectedHandIndex] : null
-  const enemyHasMonsters = aiMonsters.some(m => m !== null)
-
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 relative">
-      {/* Floating Banner Alert */}
+      {/* Thông báo nổi giữa màn hình */}
       {bannerAlert && (
         <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none animate-bounce">
           <div className="px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 font-cinzel font-black text-sm shadow-2xl border-2 border-white">
@@ -1460,7 +1304,7 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         </div>
       )}
 
-      {/* Victory / Defeat Modal Overlay */}
+      {/* Bảng Thông Báo Thắng / Thua */}
       {winner && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="max-w-md w-full rounded-3xl border-2 border-amber-400 bg-slate-900 p-7 text-center space-y-5 shadow-2xl">
@@ -1505,463 +1349,51 @@ export const DuelArena: React.FC<DuelArenaProps> = ({
         </div>
       )}
 
-      {/* MAIN DUEL BOARD (9 cols) */}
-      <div className="xl:col-span-9 space-y-4">
-        {/* Top Status Bar: Player vs AI LP & Phase Controls */}
-        <div className="rounded-2xl border border-amber-500/30 bg-slate-900/95 p-4 flex flex-wrap items-center justify-between gap-4 shadow-xl">
-          {/* Player LP */}
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-700 flex items-center justify-center font-cinzel font-black text-slate-950 text-lg shadow">
-              P1
-            </div>
-            <div>
-              <div className="text-xs font-bold text-slate-300">BẠN (Bài Thủ)</div>
-              <div className="text-xl font-black text-emerald-400 tracking-tight">
-                LP: {playerLP}
-              </div>
-              <div className="w-32 h-2 rounded-full bg-slate-800 overflow-hidden mt-0.5">
-                <div
-                  className="h-full bg-gradient-to-r from-emerald-500 to-amber-400 transition-all duration-500"
-                  style={{ width: `${Math.min(100, (playerLP / 4000) * 100)}%` }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Center Turn & Phase Controls */}
-          <div className="flex flex-col items-center gap-1.5">
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-cinzel font-bold text-xs">
-                LƯỢT {turnNumber} • {turnOwner === 'PLAYER' ? 'LƯỢT CỦA BẠN' : `LƯỢT CỦA ${selectedOpponent.name}`}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-1.5 text-[11px] font-bold">
-              <span className={`px-2.5 py-1 rounded-lg border ${phase === 'MAIN1' ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
-                1. MAIN PHASE
-              </span>
-              <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
-              <span className={`px-2.5 py-1 rounded-lg border ${phase === 'BATTLE' ? 'bg-rose-600 text-white border-rose-400' : 'bg-slate-800 text-slate-400 border-slate-700'}`}>
-                2. BATTLE PHASE
-              </span>
-            </div>
-          </div>
-
-          {/* Opponent LP */}
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <div className="text-xs font-bold text-amber-300">{selectedOpponent.name}</div>
-              <div className="text-xl font-black text-rose-400 tracking-tight">
-                LP: {aiLP}
-              </div>
-              <div className="w-32 h-2 rounded-full bg-slate-800 overflow-hidden mt-0.5 ml-auto">
-                <div
-                  className="h-full bg-gradient-to-r from-rose-500 to-orange-400 transition-all duration-500"
-                  style={{ width: `${Math.min(100, (aiLP / 4000) * 100)}%` }}
-                />
-              </div>
-            </div>
-            <div className="w-11 h-11 rounded-xl bg-slate-800 border border-amber-500/40 flex items-center justify-center text-2xl">
-              {selectedOpponent.avatarEmoji}
-            </div>
-          </div>
-        </div>
-
-        {/* BATTLEFIELD MAT */}
-        <div className="rounded-3xl border-2 border-indigo-500/30 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-indigo-950/50 via-slate-950 to-slate-950 p-5 space-y-5 shadow-2xl relative">
-          {/* Opponent Info Strip */}
-          <div className="flex items-center justify-between text-xs text-slate-400 px-2">
-            <div className="flex items-center gap-3">
-              <span>🎴 Bài trên tay đối thủ: <strong className="text-amber-300">{aiHand.length}</strong></span>
-              <span>📚 Bộ bài: <strong className="text-slate-200">{aiDeck.length}</strong></span>
-              <span>🪦 Mộ bài: <strong className="text-purple-300">{aiGY.length}</strong></span>
-            </div>
-            <button
-              onClick={() => setDuelStarted(false)}
-              className="text-xs text-slate-400 hover:text-amber-300 underline"
-            >
-              Thoát trận đấu
-            </button>
-          </div>
-
-          {/* AI Spell & Trap Zone (3 slots) */}
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
-            {aiBackrow.map((slot, idx) => (
-              <div
-                key={`aiback-${idx}`}
-                className="h-36 rounded-2xl border border-dashed border-rose-500/30 bg-rose-950/10 flex flex-col items-center justify-center p-2 relative"
-              >
-                <span className="absolute top-1.5 left-2 text-[9px] font-bold text-rose-400/50 uppercase">
-                  Phép / Bẫy Địch #{idx + 1}
-                </span>
-                {slot ? (
-                  <CardView
-                    card={slot.card}
-                    size="xs"
-                    faceDown={slot.faceDown}
-                    badgeText="ĐANG ÚP"
-                  />
-                ) : (
-                  <span className="text-[10px] text-slate-600">Trống</span>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* AI Monster Zone (3 slots) */}
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
-            {aiMonsters.map((mon, idx) => {
-              const isTargetable =
-                turnOwner === 'PLAYER' && phase === 'BATTLE' && selectedAttackerSlot !== null && mon !== null
-              return (
-                <div
-                  key={`aimon-${idx}`}
-                  onClick={() => {
-                    if (isTargetable && selectedAttackerSlot !== null) {
-                      resolveAttack(true, selectedAttackerSlot, idx)
-                    } else if (mon) {
-                      onInspectCard(mon.card)
-                    }
-                  }}
-                  className={`h-44 rounded-2xl border-2 flex flex-col items-center justify-center p-2 relative transition-all ${
-                    isTargetable
-                      ? 'border-rose-500 bg-rose-500/20 cursor-pointer ring-2 ring-rose-400 animate-pulse'
-                      : 'border-amber-500/25 bg-amber-950/10'
-                  }`}
-                >
-                  <span className="absolute top-1.5 left-2 text-[9px] font-bold text-amber-400/50 uppercase">
-                    Quái Thú Địch #{idx + 1}
-                  </span>
-                  {mon ? (
-                    <div className="flex flex-col items-center">
-                      <CardView
-                        card={mon.card}
-                        size="xs"
-                        defenseMode={mon.position === 'DEF'}
-                        customAtk={mon.currentAtk}
-                        customDef={mon.currentDef}
-                        badgeText={isTargetable ? '🎯 NHẤN ĐỂ ĐÁNH!' : `${mon.position} ${mon.position === 'ATK' ? mon.currentAtk : mon.currentDef}`}
-                      />
-                    </div>
-                  ) : (
-                    <span className="text-[10px] text-slate-600">Trống</span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Center Battlefield Divider + Direct Attack Button + Phase Action Buttons */}
-          <div className="py-2 border-y border-amber-500/20 flex flex-wrap items-center justify-between gap-3 px-3">
-            <div className="text-xs text-slate-300 flex items-center gap-2">
-              {phase === 'MAIN1' && turnOwner === 'PLAYER' && (
-                <span>
-                  💡 <strong>Main Phase:</strong> Chọn bài dưới tay để Triệu hồi / Kích hoạt Phép / Úp Bẫy.
-                </span>
-              )}
-              {phase === 'BATTLE' && turnOwner === 'PLAYER' && (
-                <span className="text-rose-300 font-semibold">
-                  ⚔️ <strong>Battle Phase:</strong> Chọn quái thú thế Công của bạn, sau đó chọn mục tiêu của đối thủ!
-                </span>
-              )}
-              {turnOwner === 'AI' && (
-                <span className="text-amber-300 animate-pulse">
-                  ⏳ {selectedOpponent.name} đang suy tính nước đi...
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              {/* Direct Attack button when AI has no monsters */}
-              {turnOwner === 'PLAYER' &&
-                phase === 'BATTLE' &&
-                selectedAttackerSlot !== null &&
-                !enemyHasMonsters && (
-                  <button
-                    onClick={() => resolveAttack(true, selectedAttackerSlot, 'DIRECT')}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 text-white font-black text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/40 animate-bounce"
-                  >
-                    <Swords className="w-4 h-4" />
-                    <span>TẤN CÔNG TRỰC DIỆN!</span>
-                  </button>
-                )}
-
-              {turnOwner === 'PLAYER' && phase === 'MAIN1' && (
-                <button
-                  onClick={enterBattlePhase}
-                  className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center gap-1.5 shadow-lg shadow-rose-600/30 transition"
-                >
-                  <Swords className="w-4 h-4" />
-                  <span>Vào Battle Phase</span>
-                </button>
-              )}
-
-              {turnOwner === 'PLAYER' && (
-                <button
-                  onClick={endPlayerTurn}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition"
-                >
-                  <ArrowRight className="w-4 h-4" />
-                  <span>Kết Thúc Lượt</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* PLAYER Monster Zone (3 slots) */}
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
-            {playerMonsters.map((mon, idx) => {
-              const isSelectedAttacker = selectedAttackerSlot === idx
-              const canAttack =
-                turnOwner === 'PLAYER' &&
-                phase === 'BATTLE' &&
-                mon !== null &&
-                mon.position === 'ATK' &&
-                !mon.hasAttackedThisTurn
-
-              return (
-                <div
-                  key={`pmon-${idx}`}
-                  onClick={() => {
-                    if (!mon) return
-                    if (turnOwner === 'PLAYER' && phase === 'BATTLE') {
-                      if (mon.position !== 'ATK') {
-                        triggerBanner('⚠️ Quái thú đang ở thế Phòng Thủ (DEF) không thể tấn công!')
-                        return
-                      }
-                      if (mon.hasAttackedThisTurn) {
-                        triggerBanner('⚠️ Quái thú này đã tấn công trong lượt này rồi!')
-                        return
-                      }
-                      setSelectedAttackerSlot(isSelectedAttacker ? null : idx)
-                    } else {
-                      onInspectCard(mon.card)
-                    }
-                  }}
-                  className={`h-48 rounded-2xl border-2 flex flex-col items-center justify-center p-2 relative transition-all ${
-                    isSelectedAttacker
-                      ? 'border-amber-400 bg-amber-500/20 ring-2 ring-amber-300'
-                      : canAttack
-                      ? 'border-rose-400/80 bg-rose-950/20 hover:border-rose-300'
-                      : 'border-amber-500/30 bg-amber-950/15'
-                  }`}
-                >
-                  <span className="absolute top-1.5 left-2 text-[9px] font-bold text-amber-400/60 uppercase">
-                    Quái Thú Bạn #{idx + 1}
-                  </span>
-                  {mon ? (
-                    <div className="flex flex-col items-center gap-1.5">
-                      <CardView
-                        card={mon.card}
-                        size="xs"
-                        defenseMode={mon.position === 'DEF'}
-                        customAtk={mon.currentAtk}
-                        customDef={mon.currentDef}
-                        badgeText={
-                          isSelectedAttacker
-                            ? '⚔️ CHỌN MỤC TIÊU!'
-                            : canAttack
-                            ? '⚔️ SẴN SÀNG ĐÁNH'
-                            : `${mon.position} ${mon.position === 'ATK' ? mon.currentAtk : mon.currentDef}`
-                        }
-                      />
-                      {turnOwner === 'PLAYER' && phase === 'MAIN1' && (
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            handleToggleMonsterPosition(idx)
-                          }}
-                          className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30"
-                        >
-                          Đổi Công/Thủ
-                        </button>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="text-[10px] text-slate-600">Trống</span>
-                  )}
-                </div>
-              )
-            })}
-          </div>
-
-          {/* PLAYER Spell & Trap Zone (3 slots) */}
-          <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto">
-            {playerBackrow.map((slot, idx) => (
-              <div
-                key={`pback-${idx}`}
-                onClick={() => {
-                  if (slot) handleActivateSetBackrow(idx)
-                }}
-                className="h-36 rounded-2xl border border-dashed border-emerald-500/30 bg-emerald-950/10 flex flex-col items-center justify-center p-2 relative cursor-pointer hover:border-emerald-400/60 transition"
-              >
-                <span className="absolute top-1.5 left-2 text-[9px] font-bold text-emerald-400/60 uppercase">
-                  Phép / Bẫy Bạn #{idx + 1}
-                </span>
-                {slot ? (
-                  <CardView
-                    card={slot.card}
-                    size="xs"
-                    badgeText={slot.card.category === 'TRAP' ? '🪤 BẪY ÚP SẴN' : '⚡ NHẤN KÍCH HOẠT'}
-                  />
-                ) : (
-                  <span className="text-[10px] text-slate-600">Trống</span>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Player Deck & Graveyard Info Strip */}
-          <div className="flex items-center justify-between text-xs text-slate-400 px-2 pt-1">
-            <div className="flex items-center gap-4">
-              <span>🎴 Bài trên tay: <strong className="text-amber-300">{playerHand.length}</strong></span>
-              <span>📚 Bộ bài còn: <strong className="text-slate-200">{playerDeck.length}</strong></span>
-              <span>🪦 Mộ bài: <strong className="text-purple-300">{playerGY.length}</strong></span>
-            </div>
-            <span className="text-[11px] text-amber-300">
-              {hasNormalSummoned ? '✓ Đã Triệu hồi thường lượt này' : '★ Còn 1 lượt Triệu hồi thường'}
-            </span>
-          </div>
-        </div>
-
-        {/* PLAYER HAND & ACTION BAR */}
-        <div className="rounded-3xl border border-amber-500/30 bg-slate-900/90 p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-cinzel text-base font-black text-amber-300">
-              Bài Trên Tay Của Bạn ({playerHand.length} lá)
-            </h3>
-
-            {/* Action Menu for Selected Card in Hand */}
-            {selectedHandCard && turnOwner === 'PLAYER' && phase === 'MAIN1' && (
-              <div className="flex flex-wrap items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-amber-400/50">
-                <span className="text-xs font-bold text-amber-200 mr-1">
-                  [{selectedHandCard.vietnameseName}]:
-                </span>
-
-                {selectedHandCard.category === 'MONSTER' && (
-                  <>
-                    <button
-                      onClick={() => handleSummonMonsterFromHand(selectedHandIndex!, 'ATK')}
-                      className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs flex items-center gap-1"
-                    >
-                      <Swords className="w-3.5 h-3.5" />
-                      <span>Triệu Hồi Công (ATK {selectedHandCard.atk})</span>
-                    </button>
-                    <button
-                      onClick={() => handleSummonMonsterFromHand(selectedHandIndex!, 'DEF')}
-                      className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1"
-                    >
-                      <Shield className="w-3.5 h-3.5" />
-                      <span>Đặt Thủ (DEF {selectedHandCard.def})</span>
-                    </button>
-                  </>
-                )}
-
-                {selectedHandCard.category === 'SPELL' && (
-                  <>
-                    <button
-                      onClick={() => handleActivateSpellFromHand(selectedHandIndex!)}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-1"
-                    >
-                      <Zap className="w-3.5 h-3.5" />
-                      <span>Kích Hoạt Phép Ngay</span>
-                    </button>
-                    <button
-                      onClick={() => handleSetSpellTrapFromHand(selectedHandIndex!)}
-                      className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs"
-                    >
-                      Úp Xuống Sân
-                    </button>
-                  </>
-                )}
-
-                {selectedHandCard.category === 'TRAP' && (
-                  <button
-                    onClick={() => handleSetSpellTrapFromHand(selectedHandIndex!)}
-                    className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs flex items-center gap-1"
-                  >
-                    <Flame className="w-3.5 h-3.5" />
-                    <span>Úp Bẫy Phản Đòn</span>
-                  </button>
-                )}
-
-                <button
-                  onClick={() => onInspectCard(selectedHandCard)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white text-xs flex items-center gap-1"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  <span>Chi Tiết</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-2 min-h-[200px]">
-            {playerHand.length === 0 ? (
-              <p className="text-xs text-slate-500">Bạn đã đánh hết bài trên tay.</p>
-            ) : (
-              playerHand.map((card, idx) => (
-                <div key={`${card.id}-hand-${idx}`} className="flex flex-col items-center gap-1.5">
-                  <CardView
-                    card={card}
-                    size="sm"
-                    selected={selectedHandIndex === idx}
-                    onClick={() => {
-                      setSelectedHandIndex(selectedHandIndex === idx ? null : idx)
-                    }}
-                  />
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+      {/* Cột Trái (9 phần): Bàn Đấu Chính */}
+      <div className="xl:col-span-9">
+        <DuelBoard
+          playerLP={playerLP}
+          aiLP={aiLP}
+          turnNumber={turnNumber}
+          turnOwner={turnOwner}
+          phase={phase}
+          selectedOpponent={selectedOpponent}
+          hasNormalSummoned={hasNormalSummoned}
+          playerDeckCount={playerDeck.length}
+          playerHand={playerHand}
+          playerMonsters={playerMonsters}
+          playerBackrow={playerBackrow}
+          playerGYCount={playerGY.length}
+          aiDeckCount={aiDeck.length}
+          aiHandCount={aiHand.length}
+          aiMonsters={aiMonsters}
+          aiBackrow={aiBackrow}
+          aiGYCount={aiGY.length}
+          selectedHandIndex={selectedHandIndex}
+          selectedAttackerSlot={selectedAttackerSlot}
+          onSelectHandIndex={setSelectedHandIndex}
+          onSelectAttackerSlot={setSelectedAttackerSlot}
+          onSummonMonster={handleSummonMonsterFromHand}
+          onActivateSpellFromHand={handleActivateSpellFromHand}
+          onSetSpellTrapFromHand={handleSetSpellTrapFromHand}
+          onActivateSetBackrow={handleActivateSetBackrow}
+          onToggleMonsterPosition={handleToggleMonsterPosition}
+          onAttackTarget={(atkSlot, targetSlot) => resolveAttack(true, atkSlot, targetSlot)}
+          onEnterBattlePhase={enterBattlePhase}
+          onEndTurn={endPlayerTurn}
+          onExitDuel={() => setDuelStarted(false)}
+          onInspectCard={onInspectCard}
+          onBannerAlert={triggerBanner}
+        />
       </div>
 
-      {/* RIGHT SIDEBAR: DUEL LOG & QUICK RULES (3 cols) */}
-      <div className="xl:col-span-3 space-y-4">
-        <div className="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 space-y-3 sticky top-20">
-          <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-            <h3 className="font-cinzel text-sm font-black text-amber-300 flex items-center gap-1.5">
-              <ScrollText className="w-4 h-4 text-amber-400" />
-              Nhật Ký Trận Đấu (Duel Log)
-            </h3>
-            <span className="text-[10px] text-slate-400">Lượt {turnNumber}</span>
-          </div>
-
-          <div className="h-[460px] overflow-y-auto space-y-2 pr-1 text-xs">
-            {logs.map(entry => {
-              const badgeColor =
-                entry.actor === 'PLAYER'
-                  ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-200'
-                  : entry.actor === 'AI'
-                  ? 'border-rose-500/40 bg-rose-950/40 text-rose-200'
-                  : 'border-amber-500/40 bg-amber-950/40 text-amber-200'
-
-              return (
-                <div
-                  key={entry.id}
-                  className={`p-2.5 rounded-xl border ${badgeColor} leading-relaxed text-[11px]`}
-                >
-                  <div className="flex items-center justify-between text-[9px] opacity-75 mb-0.5 font-bold">
-                    <span>
-                      {entry.actor === 'PLAYER' ? 'BẠN' : entry.actor === 'AI' ? selectedOpponent.name : 'HỆ THỐNG'}
-                    </span>
-                    <span>Turn {entry.turn}</span>
-                  </div>
-                  <div>{entry.text}</div>
-                </div>
-              )
-            })}
-          </div>
-
-          <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-400 space-y-1">
-            <div className="font-bold text-amber-300 flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> Mẹo Chiến Thuật:
-            </div>
-            <p>• Quái thú Lv.1-4 triệu hồi ngay. Lv.5-6 tự động hiến tế 1 quái thú yếu nhất trên sân, Lv.7+ hiến tế 2.</p>
-            <p>• Bài Bẫy (Mirror Force, Magic Cylinder, Sakuretsu) khi úp xuống sân sẽ tự động kích hoạt khi đối thủ tấn công!</p>
-          </div>
-        </div>
+      {/* Cột Phải (3 phần): Nhật Ký Trận Đấu */}
+      <div className="xl:col-span-3">
+        <DuelLog
+          logs={logs}
+          turnNumber={turnNumber}
+          opponentName={selectedOpponent.name}
+        />
       </div>
     </div>
   )

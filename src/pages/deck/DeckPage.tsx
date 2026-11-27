@@ -1,7 +1,13 @@
+// ============================================================================
+// MÀN HÌNH QUẢN LÝ BỘ BÀI & CHẾ TẠO BÀI (src/pages/deck/DeckPage.tsx)
+// Nơi người chơi tìm kiếm thẻ bài, xếp Deck ra trận và chế tạo (Craft) bài
+// ============================================================================
+
 import React, { useState, useMemo } from 'react'
-import { ALL_CARDS, CARD_MAP, STARTER_DECK_IDS } from '../data/cards'
-import { YugiohCard, CardCategory, CardRarity } from '../types/game'
-import { CardView, RARITY_CONFIG } from './CardView'
+import { ALL_CARDS, CARD_MAP, STARTER_DECK_IDS } from '../../db'
+import { GAME_CFG, CRAFT_COST } from '../../cfg/gameCfg'
+import { YugiohCard, CardCategory, CardRarity } from '../../types/game'
+import { Card, RARITY_CONFIG } from '../../ui/Card'
 import {
   Layers,
   Search,
@@ -16,7 +22,7 @@ import {
   AlertTriangle
 } from 'lucide-react'
 
-interface DeckBuilderProps {
+interface DeckPageProps {
   deckIds: string[]
   collection: Record<string, number>
   gems: number
@@ -25,15 +31,7 @@ interface DeckBuilderProps {
   onInspectCard: (card: YugiohCard) => void
 }
 
-export const CRAFT_COST: Record<CardRarity, number> = {
-  N: 40,
-  R: 80,
-  SR: 160,
-  UR: 300,
-  SCR: 500
-}
-
-export const DeckBuilder: React.FC<DeckBuilderProps> = ({
+export const DeckPage: React.FC<DeckPageProps> = ({
   deckIds,
   collection,
   gems,
@@ -46,7 +44,6 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
   const [rarityFilter, setRarityFilter] = useState<'ALL' | CardRarity>('ALL')
   const [onlyOwned, setOnlyOwned] = useState(false)
 
-  // Count how many copies of each card are currently in the deck
   const deckCounts = useMemo(() => {
     const counts: Record<string, number> = {}
     for (const id of deckIds) {
@@ -55,7 +52,6 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
     return counts
   }, [deckIds])
 
-  // Statistics for the current deck
   const deckStats = useMemo(() => {
     let monsters = 0
     let spells = 0
@@ -73,8 +69,8 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
   const addCardToDeck = (cardId: string) => {
     const owned = collection[cardId] || 0
     const inDeck = deckCounts[cardId] || 0
-    if (deckIds.length >= 30) return
-    if (inDeck >= 3 || inDeck >= owned) return
+    if (deckIds.length >= GAME_CFG.DECK_MAX_CARDS) return
+    if (inDeck >= GAME_CFG.MAX_COPIES_PER_CARD || inDeck >= owned) return
     onUpdateDeck([...deckIds, cardId])
   }
 
@@ -86,23 +82,20 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
     onUpdateDeck(next)
   }
 
-  // Auto-build strongest valid 20-card deck from owned cards
   const handleAutoBuildDeck = () => {
     const ownedCards: YugiohCard[] = []
     for (const card of ALL_CARDS) {
-      const count = Math.min(collection[card.id] || 0, 3)
+      const count = Math.min(collection[card.id] || 0, GAME_CFG.MAX_COPIES_PER_CARD)
       for (let i = 0; i < count; i++) {
         ownedCards.push(card)
       }
     }
 
-    // Score cards by rarity + stats
     const rarityScore: Record<CardRarity, number> = { SCR: 500, UR: 400, SR: 300, R: 200, N: 100 }
     const monsters = ownedCards
       .filter(c => c.category === 'MONSTER')
       .sort((a, b) => (b.atk || 0) + rarityScore[b.rarity] - ((a.atk || 0) + rarityScore[a.rarity]))
 
-    // Ensure healthy tribute balance: max 3 high level monsters, rest level 1-4
     const lowLevelMonsters = monsters.filter(m => (m.level || 4) <= 4).slice(0, 9)
     const highLevelMonsters = monsters.filter(m => (m.level || 4) >= 5).slice(0, 3)
 
@@ -117,7 +110,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
       .slice(0, 3)
 
     const combined = [...highLevelMonsters, ...lowLevelMonsters, ...spells, ...traps]
-    if (combined.length >= 15) {
+    if (combined.length >= GAME_CFG.DECK_MIN_CARDS) {
       onUpdateDeck(combined.slice(0, 20).map(c => c.id))
     } else {
       onUpdateDeck(STARTER_DECK_IDS)
@@ -142,7 +135,6 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
     })
   }, [categoryFilter, rarityFilter, onlyOwned, searchQuery, collection])
 
-  // Group current deck cards uniquely for clean display
   const uniqueDeckCards = useMemo(() => {
     const ids = Array.from(new Set(deckIds))
     return ids
@@ -154,21 +146,22 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
       })
   }, [deckIds])
 
-  const isDeckValid = deckStats.total >= 15 && deckStats.total <= 30
+  const isDeckValid =
+    deckStats.total >= GAME_CFG.DECK_MIN_CARDS && deckStats.total <= GAME_CFG.DECK_MAX_CARDS
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-      {/* LEFT / TOP: Active Deck List (5 cols) */}
+      {/* Cột Trái: Danh sách bài đang có trong Bộ Bài xuất trận */}
       <div className="xl:col-span-5 space-y-4">
         <div className="rounded-2xl border border-amber-500/30 bg-slate-900/90 p-5 space-y-4 sticky top-20">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800">
             <div>
               <h2 className="font-cinzel text-xl font-black text-amber-300 flex items-center gap-2">
                 <Layers className="w-5 h-5 text-amber-400" />
-                Bộ Bài Xuất Trận ({deckStats.total}/30)
+                Bộ Bài Xuất Trận ({deckStats.total}/{GAME_CFG.DECK_MAX_CARDS})
               </h2>
               <p className="text-xs text-slate-400">
-                Chuẩn Speed Duel: 15 - 30 lá bài • Tối đa 3 bản sao mỗi thẻ
+                Chuẩn Speed Duel: {GAME_CFG.DECK_MIN_CARDS} - {GAME_CFG.DECK_MAX_CARDS} lá • Tối đa {GAME_CFG.MAX_COPIES_PER_CARD} lá trùng
               </p>
             </div>
 
@@ -178,12 +171,11 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
               </span>
             ) : (
               <span className="px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold flex items-center gap-1">
-                <AlertTriangle className="w-3.5 h-3.5" /> Cần ít nhất 15 lá
+                <AlertTriangle className="w-3.5 h-3.5" /> Cần ít nhất {GAME_CFG.DECK_MIN_CARDS} lá
               </span>
             )}
           </div>
 
-          {/* Deck Composition Badges */}
           <div className="grid grid-cols-3 gap-2 text-center">
             <div className="p-2 rounded-xl bg-amber-950/40 border border-amber-600/30">
               <div className="text-xs text-amber-300 font-bold">Quái Thú</div>
@@ -199,7 +191,6 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             </div>
           </div>
 
-          {/* Quick Actions */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleAutoBuildDeck}
@@ -225,7 +216,6 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             </button>
           </div>
 
-          {/* List of cards in current deck */}
           <div className="max-h-[470px] overflow-y-auto space-y-2 pr-1">
             {uniqueDeckCards.length === 0 ? (
               <div className="text-center py-12 text-slate-500 text-xs">
@@ -277,11 +267,15 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       <span className="w-8 text-center font-black text-xs text-amber-300">
-                        {countInDeck}/{Math.min(ownedCount, 3)}
+                        {countInDeck}/{Math.min(ownedCount, GAME_CFG.MAX_COPIES_PER_CARD)}
                       </span>
                       <button
                         onClick={() => addCardToDeck(card.id)}
-                        disabled={countInDeck >= 3 || countInDeck >= ownedCount || deckIds.length >= 30}
+                        disabled={
+                          countInDeck >= GAME_CFG.MAX_COPIES_PER_CARD ||
+                          countInDeck >= ownedCount ||
+                          deckIds.length >= GAME_CFG.DECK_MAX_CARDS
+                        }
                         className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600 disabled:opacity-30 text-white flex items-center justify-center transition"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -295,7 +289,7 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
         </div>
       </div>
 
-      {/* RIGHT: Card Vault & Crafting Station (7 cols) */}
+      {/* Cột Phải: Kho Thẻ Bài & Xưởng Chế Tạo (Craft) */}
       <div className="xl:col-span-7 space-y-4">
         <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -304,12 +298,11 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                 Kho Thẻ Bài & Xưởng Chế Tạo Ngàn Năm
               </h2>
               <p className="text-xs text-slate-400">
-                Nhấn <span className="text-emerald-400 font-semibold">+ Thêm Vào Bộ</span> để đưa bài vào Deck, hoặc <span className="text-amber-400 font-semibold">Chế Tạo (Craft)</span> bằng Gems nếu chưa mở trúng!
+                Nhấn <span className="text-emerald-400 font-semibold">+ Vào Bộ</span> để đưa bài vào Deck, hoặc <span className="text-amber-400 font-semibold">Chế Tạo (Craft)</span> bằng Gems nếu chưa mở trúng!
               </p>
             </div>
           </div>
 
-          {/* Search and Filter Controls */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -363,20 +356,22 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
             </div>
           </div>
 
-          {/* Card Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-3 lg:grid-cols-4 gap-4 pt-2 justify-items-center">
             {filteredCatalog.map(card => {
               const owned = collection[card.id] || 0
               const inDeck = deckCounts[card.id] || 0
               const craftCost = CRAFT_COST[card.rarity]
-              const canAdd = owned > inDeck && inDeck < 3 && deckIds.length < 30
+              const canAdd =
+                owned > inDeck &&
+                inDeck < GAME_CFG.MAX_COPIES_PER_CARD &&
+                deckIds.length < GAME_CFG.DECK_MAX_CARDS
 
               return (
                 <div
                   key={card.id}
                   className="flex flex-col items-center gap-2 p-2.5 rounded-2xl border border-slate-800/90 bg-slate-950/60 hover:border-slate-700 transition w-full"
                 >
-                  <CardView
+                  <Card
                     card={card}
                     size="sm"
                     count={owned}
@@ -395,7 +390,13 @@ export const DeckBuilder: React.FC<DeckBuilderProps> = ({
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>{owned === 0 ? 'Chưa Có' : inDeck >= 3 ? 'Tối Đa 3' : 'Vào Bộ'}</span>
+                      <span>
+                        {owned === 0
+                          ? 'Chưa Có'
+                          : inDeck >= GAME_CFG.MAX_COPIES_PER_CARD
+                          ? `Tối Đa ${GAME_CFG.MAX_COPIES_PER_CARD}`
+                          : 'Vào Bộ'}
+                      </span>
                     </button>
 
                     <button

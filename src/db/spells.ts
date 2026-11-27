@@ -1,0 +1,160 @@
+// ============================================================================
+// KHO DỮ LIỆU THẺ BÀI PHÉP THUẬT - SPELLS (src/db/spells.ts)
+// Muốn chỉnh sửa hoặc thêm bài Phép mới, bạn chỉ cần sửa file này!
+// ============================================================================
+
+import { YugiohCard } from '../types/game'
+import { imgUrl } from './monsters'
+
+export const SPELL_CARDS: YugiohCard[] = [
+  {
+    id: 'raigeki',
+    ygoproId: 12580477,
+    name: 'Raigeki',
+    vietnameseName: 'Thiên Lôi Vũ (Raigeki)',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'UR',
+    description: 'Tiêu diệt TOÀN BỘ quái thú trên sân của đối phương ngay lập tức!',
+    effectType: 'DESTROY_ALL_ENEMY_MONSTERS',
+    packId: 'LOB',
+    artColor: 'from-emerald-500 to-teal-800',
+    imageUrl: imgUrl(12580477)
+  },
+  {
+    id: 'pot-of-greed',
+    ygoproId: 55144522,
+    name: 'Pot of Greed',
+    vietnameseName: 'Chiếc Bình Tham Lam',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'SR',
+    description: 'Rút ngay 2 lá bài từ bộ bài (Deck) của bạn.',
+    effectType: 'DRAW_2_CARDS',
+    packId: 'LOB',
+    artColor: 'from-emerald-500 to-green-900',
+    imageUrl: imgUrl(55144522)
+  },
+  {
+    id: 'monster-reborn',
+    ygoproId: 83764718,
+    name: 'Monster Reborn',
+    vietnameseName: 'Hồi Sinh Quái Thú',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'UR',
+    description: 'Hồi sinh quái thú có ATK cao nhất từ Mộ bài (Graveyard) của bạn hoặc đối phương lên sân bạn ở thế Tấn Công!',
+    effectType: 'REVIVE_STRONGEST_MONSTER',
+    packId: 'LOB',
+    artColor: 'from-teal-400 to-emerald-900',
+    imageUrl: imgUrl(83764718)
+  },
+  {
+    id: 'harpies-feather-duster',
+    ygoproId: 18144506,
+    name: "Harpie's Feather Duster",
+    vietnameseName: 'Chổi Lông Vũ Harpie',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'UR',
+    description: 'Quét sạch và tiêu diệt toàn bộ bài Phép & Bẫy đang úp trên sân của đối phương!',
+    effectType: 'DESTROY_ALL_ENEMY_BACKROW',
+    packId: 'MRD',
+    artColor: 'from-teal-500 to-cyan-900',
+    imageUrl: imgUrl(18144506)
+  },
+  {
+    id: 'axe-of-despair',
+    ygoproId: 40619825,
+    name: 'Axe of Despair',
+    vietnameseName: 'Rìu Tuyệt Vọng',
+    category: 'SPELL',
+    race: 'Equip Spell',
+    subType: 'EQUIP',
+    rarity: 'SR',
+    description: 'Cường hóa quái thú mạnh nhất trên sân bạn: tăng vĩnh viễn +1000 ATK!',
+    effectType: 'BOOST_ALLY_ATK_1000',
+    packId: 'MRD',
+    artColor: 'from-emerald-600 to-slate-900',
+    imageUrl: imgUrl(40619825)
+  },
+  {
+    id: 'horn-of-the-unicorn',
+    ygoproId: 64047146,
+    name: 'Horn of the Unicorn',
+    vietnameseName: 'Sừng Kỳ Lân Độc Giác',
+    category: 'SPELL',
+    race: 'Equip Spell',
+    subType: 'EQUIP',
+    rarity: 'R',
+    description: 'Tăng +700 ATK và +700 DEF cho quái thú mạnh nhất đang đứng trên sân bạn.',
+    effectType: 'BOOST_ALLY_ATK_700',
+    packId: 'MRD',
+    artColor: 'from-emerald-500 to-teal-900',
+    imageUrl: imgUrl(64047146)
+  },
+  {
+    id: 'dian-keto',
+    ygoproId: 84257639,
+    name: 'Dian Keto the Cure Master',
+    vietnameseName: 'Thần Y Dian Keto',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'N',
+    description: 'Phép thuật trị thương cổ đại giúp hồi phục ngay lập tức 1000 điểm gốc (LP) cho bạn.',
+    effectType: 'HEAL_LP_1000',
+    packId: 'LOB',
+    artColor: 'from-teal-500 to-emerald-800',
+    imageUrl: imgUrl(84257639)
+  },
+  {
+    id: 'ookazi',
+    ygoproId: 19523799,
+    name: 'Ookazi',
+    vietnameseName: 'Bão Lửa Ookazi',
+    category: 'SPELL',
+    race: 'Normal Spell',
+    subType: 'NORMAL',
+    rarity: 'N',
+    description: 'Phóng cầu lửa thiêu đốt trực tiếp 800 điểm gốc (LP) của đối phương.',
+    effectType: 'BURN_LP_800',
+    packId: 'LOB',
+    artColor: 'from-orange-500 to-emerald-900',
+    imageUrl: imgUrl(19523799)
+  },
+  {
+    id: 'enemy-controller',
+    ygoproId: 98045062,
+    name: 'Enemy Controller',
+    vietnameseName: 'Tay Cầm Điều Khiển (E-Con)',
+    category: 'SPELL',
+    race: 'Quick-Play Spell',
+    subType: 'QUICK_PLAY',
+    rarity: 'SR',
+    description: 'Chuyển toàn bộ quái thú đối phương sang thế Phòng Thủ (DEF) và giảm 500 DEF của chúng!',
+    effectType: 'CHANGE_ENEMY_TO_DEF',
+    packId: 'MGD',
+    artColor: 'from-cyan-500 to-emerald-900',
+    imageUrl: imgUrl(98045062)
+  },
+  {
+    id: 'shrink',
+    ygoproId: 55713623,
+    name: 'Shrink',
+    vietnameseName: 'Thu Nhỏ Sức Mạnh',
+    category: 'SPELL',
+    race: 'Quick-Play Spell',
+    subType: 'QUICK_PLAY',
+    rarity: 'SR',
+    description: 'Làm suy yếu quái thú mạnh nhất của đối phương: chia đôi (giảm 50%) chỉ số ATK hiện tại của nó!',
+    effectType: 'STEAL_OR_WEAKEN_ENEMY',
+    packId: 'MGD',
+    artColor: 'from-teal-400 to-indigo-900',
+    imageUrl: imgUrl(55713623)
+  }
+]
