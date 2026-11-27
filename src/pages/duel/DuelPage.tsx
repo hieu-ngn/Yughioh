@@ -18,6 +18,8 @@ import {
 import { BotSelect } from './BotSelect'
 import { DuelBoard } from './DuelBoard'
 import { DuelLog } from './DuelLog'
+import { GraveModal } from '../../ui/GraveModal'
+import { sfx } from '../../utils/sfx'
 import {
   shuffleCards,
   nextInstanceId,
@@ -69,6 +71,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
   const [selectedAttackerSlot, setSelectedAttackerSlot] = useState<number | null>(null)
   const [bannerAlert, setBannerAlert] = useState<string | null>(null)
   const [logs, setLogs] = useState<DuelLogEntry[]>([])
+  const [viewingGY, setViewingGY] = useState<'PLAYER' | 'AI' | null>(null)
 
   const aiRunningRef = useRef(false)
 
@@ -151,11 +154,13 @@ export const DuelPage: React.FC<DuelPageProps> = ({
       setWinReason(`Điểm gốc (LP) của ${selectedOpponent.name} đã về 0!`)
       addLog('SYSTEM', `🏆 CHIẾN THẮNG! Bạn đã đánh bại ${selectedOpponent.name} và nhận +${selectedOpponent.rewardGems} Gems!`, 'win')
       onWinDuel(selectedOpponent.rewardGems, selectedOpponent.name)
+      sfx.playVictory()
       confetti({ particleCount: 110, spread: 80, origin: { y: 0.6 } })
     } else if (playerLP <= 0) {
       setPlayerLP(0)
       setWinner('AI')
       setWinReason('Điểm gốc (LP) của bạn đã về 0!')
+      sfx.playAttack()
       addLog('SYSTEM', `💀 THẤT BẠI! ${selectedOpponent.name} đã chiến thắng trận đấu.`, 'damage')
     }
   }, [playerLP, aiLP, duelStarted, winner])
@@ -303,6 +308,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     setAiGY(nextAiGY)
     setHasNormalSummoned(true)
     setSelectedHandIndex(null)
+    sfx.playSummon(level >= 5)
 
     addLog(
       'PLAYER',
@@ -502,6 +508,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     }
 
     allyGY.push(card)
+    sfx.playMagic()
     setPlayerMonsters(pMons)
     setAiMonsters(aMons)
     setPlayerBackrow(pBack)
@@ -708,6 +715,7 @@ export const DuelPage: React.FC<DuelPageProps> = ({
     }
 
     // 2. Tính toán sát thương chiến đấu thông thường
+    sfx.playAttack()
     const actor = attackerIsPlayer ? 'PLAYER' : 'AI'
     if (targetSlot === 'DIRECT') {
       const dmg = attacker.currentAtk
@@ -1384,6 +1392,8 @@ export const DuelPage: React.FC<DuelPageProps> = ({
           onExitDuel={() => setDuelStarted(false)}
           onInspectCard={onInspectCard}
           onBannerAlert={triggerBanner}
+          onOpenPlayerGY={() => setViewingGY('PLAYER')}
+          onOpenAiGY={() => setViewingGY('AI')}
         />
       </div>
 
@@ -1395,6 +1405,14 @@ export const DuelPage: React.FC<DuelPageProps> = ({
           opponentName={selectedOpponent.name}
         />
       </div>
+
+      {/* Hộp thoại xem Mộ Bài */}
+      <GraveModal
+        title={viewingGY === 'PLAYER' ? 'Mộ Bài Của Bạn' : `Mộ Bài Của ${selectedOpponent.name}`}
+        cards={viewingGY === 'PLAYER' ? playerGY : viewingGY === 'AI' ? aiGY : null}
+        onClose={() => setViewingGY(null)}
+        onInspectCard={onInspectCard}
+      />
     </div>
   )
 }

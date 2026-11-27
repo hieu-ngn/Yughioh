@@ -55,6 +55,8 @@ interface DuelBoardProps {
   onExitDuel: () => void
   onInspectCard: (card: YugiohCard) => void
   onBannerAlert: (msg: string) => void
+  onOpenPlayerGY: () => void
+  onOpenAiGY: () => void
 }
 
 export const DuelBoard: React.FC<DuelBoardProps> = ({
@@ -89,7 +91,9 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
   onEndTurn,
   onExitDuel,
   onInspectCard,
-  onBannerAlert
+  onBannerAlert,
+  onOpenPlayerGY,
+  onOpenAiGY
 }) => {
   const selectedHandCard = selectedHandIndex !== null ? playerHand[selectedHandIndex] : null
   const enemyHasMonsters = aiMonsters.some(m => m !== null)
@@ -162,7 +166,12 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
           <div className="flex items-center gap-3">
             <span>🎴 Bài trên tay đối thủ: <strong className="text-amber-300">{aiHandCount}</strong></span>
             <span>📚 Bộ bài: <strong className="text-slate-200">{aiDeckCount}</strong></span>
-            <span>🪦 Mộ bài: <strong className="text-purple-300">{aiGYCount}</strong></span>
+            <button
+              onClick={onOpenAiGY}
+              className="px-2 py-0.5 rounded-lg bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-300 transition"
+            >
+              🪦 Xem Mộ Địch: <strong>{aiGYCount}</strong>
+            </button>
           </div>
           <button
             onClick={onExitDuel}
@@ -402,7 +411,12 @@ export const DuelBoard: React.FC<DuelBoardProps> = ({
           <div className="flex items-center gap-4">
             <span>🎴 Bài trên tay: <strong className="text-amber-300">{playerHand.length}</strong></span>
             <span>📚 Bộ bài còn: <strong className="text-slate-200">{playerDeckCount}</strong></span>
-            <span>🪦 Mộ bài: <strong className="text-purple-300">{playerGYCount}</strong></span>
+            <button
+              onClick={onOpenPlayerGY}
+              className="px-2 py-0.5 rounded-lg bg-purple-950/60 border border-purple-500/40 hover:border-purple-400 text-purple-300 transition"
+            >
+              🪦 Xem Mộ Bạn: <strong>{playerGYCount}</strong>
+            </button>
           </div>
           <span className="text-[11px] text-amber-300">
             {hasNormalSummoned ? '✓ Đã Triệu hồi thường lượt này' : '★ Còn 1 lượt Triệu hồi thường'}

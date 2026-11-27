@@ -9,6 +9,7 @@ import { BOOSTER_PACKS, ALL_CARDS, CARD_MAP } from '../../db'
 import { GAME_CFG } from '../../cfg/gameCfg'
 import { BoosterPack, YugiohCard, CardRarity } from '../../types/game'
 import { Card, RARITY_CONFIG } from '../../ui/Card'
+import { sfx } from '../../utils/sfx'
 import { PackageOpen, Sparkles, Gem, RotateCcw, Eye, CheckCircle2, HelpCircle } from 'lucide-react'
 
 interface ShopPageProps {
@@ -82,11 +83,14 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
     const card = openedCards[index]
     if (card.rarity === 'UR' || card.rarity === 'SCR') {
+      sfx.playMagic()
       confetti({
         particleCount: card.rarity === 'SCR' ? 90 : 45,
         spread: 70,
         origin: { y: 0.6 }
       })
+    } else {
+      sfx.playDraw()
     }
   }
 
